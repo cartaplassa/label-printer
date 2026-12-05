@@ -222,6 +222,8 @@ function Page({
             minScale={0.2}
             initialPositionX={0}
             initialPositionY={0}
+            centerOnInit
+            limitToBounds
             {...rest}
         >
             <div
@@ -240,12 +242,8 @@ function Page({
                         width: '100%',
                         height: '100%',
                     }}
-                    contentStyle={{
-                        width: '100%',
-                        height: '100%',
-                    }}
                 >
-                    <div className="flex h-full w-full items-center justify-center">
+                    <div className="p-6">
                         <Sheet />
                     </div>
                 </TransformComponent>
