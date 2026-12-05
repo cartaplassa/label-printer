@@ -14,6 +14,7 @@ import {
 } from 'react-zoom-pan-pinch';
 import { Button } from '@/components/ui/button';
 import { generateBarcodeDataUrl } from '@/domain/barcode';
+import { getBarcodeValues } from '@/domain/barcodeSerial';
 import { formatLength, formatSides } from '@/domain/paper';
 import { buildPrintCss } from '@/domain/printCss';
 import { cn } from '@/lib/cn';
@@ -36,22 +37,45 @@ function Sheet({ className, ...rest }: SheetProps) {
     const sheet = useSheet();
     const layout = useGridLayout();
     const { paper, cellCount, paddingOverflows } = layout;
-    const barcodeImage = useMemo(
+
+    const repeatBarcodeImage = useMemo(
         () =>
-            label.type === 'barcode' ? generateBarcodeDataUrl(barcode).url : '',
+            label.type === 'barcode' && barcode.mode === 'repeat'
+                ? generateBarcodeDataUrl(barcode).url
+                : '',
         [label.type, barcode],
     );
+
+    const serialValues = useMemo(() => {
+        if (label.type !== 'barcode' || barcode.mode !== 'serial') return [];
+        return getBarcodeValues(barcode).values;
+    }, [label.type, barcode]);
+
+    const serialImages = useMemo(() => {
+        if (label.type !== 'barcode' || barcode.mode !== 'serial') return [];
+        return serialValues.map(
+            (value) => generateBarcodeDataUrl({ ...barcode, data: value }).url,
+        );
+    }, [label.type, barcode, serialValues]);
+
+    const pages = useMemo(() => {
+        if (label.type === 'barcode' && barcode.mode === 'serial') {
+            const perPage = Math.max(cellCount, 0);
+            if (perPage === 0) return [[]];
+            if (serialImages.length === 0) return [[]];
+            const totalPages = Math.ceil(serialImages.length / perPage);
+            return Array.from({ length: totalPages }, (_, pageIndex) => {
+                const start = pageIndex * perPage;
+                return serialImages.slice(start, start + perPage);
+            });
+        }
+        return [Array.from({ length: cellCount }, () => '')];
+    }, [label.type, barcode.mode, cellCount, serialImages]);
 
     return (
         <div
             id="PRINTAREA"
-            className={cn('bg-white dark:bg-[#FFFAED]', className)}
-            style={{
-                width: formatLength(paper.width, paper.unit),
-                height: formatLength(paper.height, paper.unit),
-                padding: formatSides(sheet.paddings, paper.unit),
-                boxSizing: 'border-box',
-            }}
+            className={cn('flex flex-col gap-6', className)}
             {...rest}
         >
             <style>
@@ -61,26 +85,50 @@ function Sheet({ className, ...rest }: SheetProps) {
                     label,
                     sheet,
                     layout,
-                    barcodeImage,
+                    barcodeImage: repeatBarcodeImage,
                 })}
             </style>
-            <div className="GRID">
-                {Array.from({ length: cellCount }, (_, i) => (
-                    // biome-ignore lint/suspicious/noArrayIndexKey: the grid has no stable per-cell identity
-                    <div className="CELL" key={i}>
-                        {!paddingOverflows &&
-                            (label.type === 'image' ? (
-                                <div className="SERIAL-IMAGE" />
-                            ) : label.type === 'barcode' ? (
-                                barcodeImage ? (
-                                    <div className="SERIAL-BARCODE" />
-                                ) : null
-                            ) : (
-                                <p>{text.data}</p>
-                            ))}
+            {pages.map((pageValues, pageIndex) => (
+                <div
+                    className="SHEET bg-white dark:bg-[#FFFAED]"
+                    // biome-ignore lint/suspicious/noArrayIndexKey: pages have no stable identity
+                    key={pageIndex}
+                    style={{
+                        width: formatLength(paper.width, paper.unit),
+                        height: formatLength(paper.height, paper.unit),
+                        padding: formatSides(sheet.paddings, paper.unit),
+                        boxSizing: 'border-box',
+                        flex: '0 0 auto',
+                    }}
+                >
+                    <div className="GRID">
+                        {pageValues.map((value, i) => (
+                            // biome-ignore lint/suspicious/noArrayIndexKey: grid cells have no stable identity
+                            <div className="CELL" key={i}>
+                                {!paddingOverflows &&
+                                    (label.type === 'image' ? (
+                                        <div className="LABEL-IMAGE" />
+                                    ) : label.type === 'barcode' ? (
+                                        barcode.mode === 'repeat' ? (
+                                            repeatBarcodeImage ? (
+                                                <div className="LABEL-BARCODE" />
+                                            ) : null
+                                        ) : value ? (
+                                            <div
+                                                className="LABEL-BARCODE"
+                                                style={{
+                                                    backgroundImage: `url("${value}")`,
+                                                }}
+                                            />
+                                        ) : null
+                                    ) : (
+                                        <p>{text.data}</p>
+                                    ))}
+                            </div>
+                        ))}
                     </div>
-                ))}
-            </div>
+                </div>
+            ))}
         </div>
     );
 }

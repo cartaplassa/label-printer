@@ -77,6 +77,7 @@ export function ExpandableTextarea({
                         GRID_CELL,
                         'border-transparent invisible whitespace-pre-wrap leading-tight',
                         label && 'pt-4 not-focus:placeholder:opacity-0',
+                        className,
                     )}
                 >
                     {value ?? localValue}{' '}

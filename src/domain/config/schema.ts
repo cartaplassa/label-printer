@@ -9,6 +9,8 @@ import {
 } from '../paper';
 import {
     BARCODE_HEIGHT_MAX,
+    BARCODE_MODES,
+    BARCODE_SERIAL_FORMATS,
     BORDER_STYLES,
     BORDER_WIDTH_MAX,
     type Config,
@@ -22,6 +24,9 @@ import {
     DEFAULT_BARCODE_COLOR,
     DEFAULT_BARCODE_DATA,
     DEFAULT_BARCODE_HEIGHT,
+    DEFAULT_BARCODE_MODE,
+    DEFAULT_BARCODE_SERIAL_FORMAT,
+    DEFAULT_BARCODE_SERIAL_INPUT,
     DEFAULT_BARCODE_TEXT_COLOR,
     DEFAULT_BARCODE_TYPE,
     DEFAULT_BORDER_COLOR,
@@ -79,7 +84,10 @@ const TextShape = Schema.Struct({
 
 const BarcodeShape = Schema.Struct({
     type: Schema.Literals(BARCODE_TYPES as [BarcodeType, ...BarcodeType[]]),
+    mode: Schema.Literals(BARCODE_MODES),
     data: Schema.String,
+    serialInput: Schema.String,
+    serialFormat: Schema.Literals(BARCODE_SERIAL_FORMATS),
     height: Schema.Finite,
     color: Schema.String,
     textColor: Schema.String,
@@ -158,7 +166,16 @@ const RawBarcodeSchema = withFallback(
             Schema.Literals(BARCODE_TYPES as [BarcodeType, ...BarcodeType[]]),
             DEFAULT_BARCODE_TYPE,
         ),
+        mode: withFallback(
+            Schema.Literals(BARCODE_MODES),
+            DEFAULT_BARCODE_MODE,
+        ),
         data: withFallback(Schema.String, DEFAULT_BARCODE_DATA),
+        serialInput: withFallback(Schema.String, DEFAULT_BARCODE_SERIAL_INPUT),
+        serialFormat: withFallback(
+            Schema.Literals(BARCODE_SERIAL_FORMATS),
+            DEFAULT_BARCODE_SERIAL_FORMAT,
+        ),
         height: finiteNumber(DEFAULT_BARCODE_HEIGHT),
         color: withFallback(Schema.String, DEFAULT_BARCODE_COLOR),
         textColor: withFallback(Schema.String, DEFAULT_BARCODE_TEXT_COLOR),

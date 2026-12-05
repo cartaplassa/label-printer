@@ -62,9 +62,24 @@ export interface TextConfig {
     color: string;
 }
 
+export const BARCODE_MODES = ['repeat', 'serial'] as const;
+export type BarcodeMode = (typeof BARCODE_MODES)[number];
+
+export const BARCODE_SERIAL_FORMATS = [
+    'auto',
+    'json',
+    'csv',
+    'yaml',
+    'lines',
+] as const;
+export type BarcodeSerialFormat = (typeof BARCODE_SERIAL_FORMATS)[number];
+
 export interface BarcodeConfig {
     type: BarcodeType;
+    mode: BarcodeMode;
     data: string;
+    serialInput: string;
+    serialFormat: BarcodeSerialFormat;
     // Opaque input that shapes the generated SVG's aspect ratio; the label
     // cell determines the printed size.
     height: number;
@@ -143,7 +158,10 @@ export const DEFAULT_BORDER_COLOR = '#000000ff';
 export const DEFAULT_LABEL_TYPE: LabelType = 'image';
 
 export const DEFAULT_BARCODE_TYPE: BarcodeType = 'code128';
+export const DEFAULT_BARCODE_MODE: BarcodeMode = 'repeat';
 export const DEFAULT_BARCODE_DATA = '';
+export const DEFAULT_BARCODE_SERIAL_INPUT = '';
+export const DEFAULT_BARCODE_SERIAL_FORMAT: BarcodeSerialFormat = 'auto';
 export const DEFAULT_BARCODE_HEIGHT = 10;
 export const DEFAULT_BARCODE_COLOR = '#000000';
 export const DEFAULT_BARCODE_TEXT_COLOR = '#000000';
@@ -171,7 +189,10 @@ export const createDefaultTextConfig = (): TextConfig => ({
 
 export const createDefaultBarcodeConfig = (): BarcodeConfig => ({
     type: DEFAULT_BARCODE_TYPE,
+    mode: DEFAULT_BARCODE_MODE,
     data: DEFAULT_BARCODE_DATA,
+    serialInput: DEFAULT_BARCODE_SERIAL_INPUT,
+    serialFormat: DEFAULT_BARCODE_SERIAL_FORMAT,
     height: DEFAULT_BARCODE_HEIGHT,
     color: DEFAULT_BARCODE_COLOR,
     textColor: DEFAULT_BARCODE_TEXT_COLOR,

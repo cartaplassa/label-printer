@@ -14,6 +14,7 @@ export interface PrintCssOptions {
     label: LabelConfig;
     sheet: SheetConfig;
     layout: GridLayout;
+    /** Repeat-mode barcode image (single value reused by every cell). */
     barcodeImage?: string;
 }
 
@@ -31,10 +32,25 @@ export function buildPrintCss({
     const width = formatLength(label.width, unit);
     const height = formatLength(label.height, unit);
     const barcodeBackground = barcodeImage
-        ? `background: no-repeat center/contain url("${barcodeImage}");`
-        : 'background: none;';
+        ? `background-image: url("${barcodeImage}");`
+        : '';
 
     return `
+            @page {
+                size: ${formatLength(layout.paper.width, unit)} ${formatLength(layout.paper.height, unit)};
+                margin: 0;
+            }
+
+            .SHEET {
+                break-after: page;
+                page-break-after: always;
+            }
+
+            .SHEET:last-child {
+                break-after: auto;
+                page-break-after: auto;
+            }
+
             .GRID {
                 display: grid;
                 grid-template-columns: repeat(${layout.columns}, ${width});
@@ -70,16 +86,21 @@ export function buildPrintCss({
                 color: ${text.color};
             }
 
-            .CELL .SERIAL-IMAGE {
+            .CELL .LABEL-IMAGE {
                 -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
                 object-fit: contain;
                 background: no-repeat center/contain url("${image.data}");
                 width: 100%;
                 height: 100%;
             }
 
-            .CELL .SERIAL-BARCODE {
+            .CELL .LABEL-BARCODE {
                 -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                background-repeat: no-repeat;
+                background-position: center;
+                background-size: contain;
                 ${barcodeBackground}
                 width: 100%;
                 height: 100%;

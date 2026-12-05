@@ -1,5 +1,5 @@
-import { Button } from './ui/button';
 import { Printer } from 'lucide-react';
+import { Button } from './ui/button';
 
 const PrintButton = () => {
     return (
@@ -16,7 +16,7 @@ const PrintButton = () => {
                 if (!popup) return;
 
                 popup.document.body.innerHTML = printableArea.innerHTML;
-                popup.document.body.style.cssText = `${printableArea.style.cssText}; font-family: ${fontFamily};`;
+                popup.document.body.style.cssText = `margin: 0; font-family: ${fontFamily};`;
                 const fontStyles = Array.from(document.styleSheets)
                     .flatMap((sheet) => {
                         try {

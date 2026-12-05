@@ -7,6 +7,7 @@ export interface GridLayout {
     paper: PaperSize;
     columns: number;
     rows: number;
+    /** Cells per page. */
     cellCount: number;
     paddingOverflows: boolean;
 }
