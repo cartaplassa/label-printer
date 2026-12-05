@@ -142,13 +142,12 @@ export function BarcodeContent() {
 
             {barcode.mode === 'repeat' ? (
                 <ExpandableTextarea
-                    className="max-h-40"
-                    scrollable=""
                     value={barcode.data}
                     onChange={(event) =>
                         updateBarcode({ data: event.target.value })
                     }
                     placeholder="Barcode value"
+                    maxHeight={160}
                 />
             ) : (
                 <>
@@ -181,13 +180,12 @@ export function BarcodeContent() {
                     </Row>
 
                     <ExpandableTextarea
-                        className="max-h-40"
-                        scrollable=""
                         value={barcode.serialInput}
                         onChange={(event) =>
                             updateBarcode({ serialInput: event.target.value })
                         }
                         placeholder={SERIAL_PLACEHOLDERS[barcode.serialFormat]}
+                        maxHeight={160}
                     />
 
                     <Row className="justify-between">

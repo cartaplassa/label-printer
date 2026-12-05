@@ -1,13 +1,48 @@
 import type { ClassValue } from 'clsx';
-import { type ComponentProps, useId, useState } from 'react';
+import {
+    type ComponentProps,
+    type Ref,
+    useId,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from 'react';
 import { cn } from '@/lib/cn';
 import { Textarea } from './ui/textarea';
 
-const BASE_STYLES =
-    'wrap-break-word border overflow-hidden p-2 text-md md:text-sm tracking-normal';
-const GRID_CELL = 'col-start-1 col-end-2 row-start-2 row-end-3';
-const FIELD_STYLE =
-    'leading-tight placeholder:select-none focus-visible:outline-none';
+function mergeRefs<T>(...refs: Array<Ref<T> | undefined>) {
+    return (node: T | null) => {
+        for (const ref of refs) {
+            if (!ref) continue;
+            if (typeof ref === 'function') ref(node);
+            else ref.current = node;
+        }
+    };
+}
+
+export function useAutosizeTextarea(
+    ref: { current: HTMLTextAreaElement | null },
+    value: ComponentProps<'textarea'>['value'],
+    maxHeight?: number,
+) {
+    // biome-ignore lint/correctness/useExhaustiveDependencies: re-measure when content value changes; ref identity is stable and ref.current is read intentionally.
+    useLayoutEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+
+        el.style.height = 'auto';
+        const border = el.offsetHeight - el.clientHeight;
+        const nextHeight = el.scrollHeight + border;
+
+        if (maxHeight !== undefined && nextHeight > maxHeight) {
+            el.style.height = `${maxHeight}px`;
+            el.style.overflowY = 'auto';
+        } else {
+            el.style.height = `${nextHeight}px`;
+            el.style.overflowY = 'hidden';
+        }
+    }, [value, maxHeight]);
+}
 
 export type ExpandableTextareaProps = Omit<
     ComponentProps<'textarea'>,
@@ -15,74 +50,64 @@ export type ExpandableTextareaProps = Omit<
 > & {
     containerClassName?: ClassValue;
     label?: string;
-    scrollable?: string;
+    maxHeight?: number;
 };
 
 export function ExpandableTextarea({
     className,
     containerClassName,
     value,
+    defaultValue,
     label,
     placeholder,
-    scrollable,
+    maxHeight,
     ref,
     onChange,
     id: passedId,
+    rows = 1,
     ...props
 }: ExpandableTextareaProps) {
     const generatedId = useId();
     const id = passedId ?? generatedId;
-    const [localValue, setLocalValue] = useState('');
+    const innerRef = useRef<HTMLTextAreaElement>(null);
+    const [localValue, setLocalValue] = useState(
+        typeof defaultValue === 'string' || typeof defaultValue === 'number'
+            ? String(defaultValue)
+            : Array.isArray(defaultValue)
+              ? defaultValue.join('\n')
+              : '',
+    );
+
+    const currentValue = value ?? localValue;
+    useAutosizeTextarea(innerRef, currentValue, maxHeight);
 
     return (
         <div
             className={cn(
                 'my-1.75 flex min-h-9 min-w-0 max-w-full flex-1 flex-col justify-center',
+                containerClassName,
             )}
         >
-            <div
+            <Textarea
                 className={cn(
-                    'relative grid',
-                    scrollable
-                        ? 'no-scrollbar min-h-0 content-start overflow-y-scroll' +
-                              scrollable
-                        : 'content-center',
+                    'resize-none wrap-break-word leading-tight',
+                    label && 'pt-4 not-focus:placeholder:opacity-0',
+                    label && !placeholder && '[&]:placeholder:opacity-0',
+                    className,
                 )}
-            >
-                <Textarea
-                    className={cn(
-                        BASE_STYLES,
-                        GRID_CELL,
-                        'peer resize-none placeholder:opacity-100 placeholder:transition-opacity placeholder:duration-300',
-                        label && 'pt-4 not-focus:placeholder:opacity-0',
-                        label && !placeholder && '[&]:placeholder:opacity-0',
-                        FIELD_STYLE,
-                        className,
-                    )}
-                    id={id}
-                    onChange={(e) => {
-                        onChange?.(e);
+                id={id}
+                onChange={(e) => {
+                    onChange?.(e);
+                    if (value === undefined) {
                         setLocalValue(e.target.value);
-                    }}
-                    placeholder={placeholder || label}
-                    ref={ref}
-                    rows={1}
-                    value={value}
-                    {...props}
-                />
-                <p
-                    aria-hidden="true"
-                    className={cn(
-                        BASE_STYLES,
-                        GRID_CELL,
-                        'border-transparent invisible whitespace-pre-wrap leading-tight',
-                        label && 'pt-4 not-focus:placeholder:opacity-0',
-                        className,
-                    )}
-                >
-                    {value ?? localValue}{' '}
-                </p>
-            </div>
+                    }
+                }}
+                placeholder={placeholder || label}
+                ref={mergeRefs(ref, innerRef)}
+                rows={rows}
+                {...(value !== undefined ? { value } : { defaultValue })}
+                {...props}
+            />
         </div>
     );
 }
