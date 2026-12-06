@@ -13,21 +13,33 @@ import {
     useControls,
 } from 'react-zoom-pan-pinch';
 import { Button } from '@/components/ui/button';
+import { LabelCell } from '@/components/LabelCell';
 import { generateBarcodeDataUrl } from '@/domain/barcode';
 import { getBarcodeValues } from '@/domain/barcodeSerial';
 import { formatLength, formatSides } from '@/domain/paper';
 import { buildPrintCss } from '@/domain/printCss';
+import { expandQueueItems, type QueueCell } from '@/domain/queue';
 import { cn } from '@/lib/cn';
 import {
     useBarcode,
     useGridLayout,
     useImage,
     useLabel,
+    useQueueItems,
+    useQueueMode,
     useSheet,
     useText,
 } from '@/store';
 
 interface SheetProps extends ComponentPropsWithoutRef<'div'> {}
+
+function chunk<T>(items: T[], size: number): T[][] {
+    if (size <= 0) return [items];
+    if (items.length === 0) return [[]];
+    const pages: T[][] = [];
+    for (let i = 0; i < items.length; i += size) pages.push(items.slice(i, i + size));
+    return pages;
+}
 
 function Sheet({ className, ...rest }: SheetProps) {
     const image = useImage();
@@ -36,7 +48,9 @@ function Sheet({ className, ...rest }: SheetProps) {
     const label = useLabel();
     const sheet = useSheet();
     const layout = useGridLayout();
-    const { paper, cellCount, paddingOverflows } = layout;
+    const mode = useQueueMode();
+    const queueItems = useQueueItems();
+    const { paper, cellCount } = layout;
 
     const repeatBarcodeImage = useMemo(
         () =>
@@ -46,31 +60,32 @@ function Sheet({ className, ...rest }: SheetProps) {
         [label.type, barcode],
     );
 
-    const serialValues = useMemo(() => {
-        if (label.type !== 'barcode' || barcode.mode !== 'serial') return [];
-        return getBarcodeValues(barcode).values;
-    }, [label.type, barcode]);
-
     const serialImages = useMemo(() => {
         if (label.type !== 'barcode' || barcode.mode !== 'serial') return [];
-        return serialValues.map(
+        return getBarcodeValues(barcode).values.map(
             (value) => generateBarcodeDataUrl({ ...barcode, data: value }).url,
         );
-    }, [label.type, barcode, serialValues]);
+    }, [label.type, barcode]);
 
-    const pages = useMemo(() => {
+    const regularPages = useMemo(() => {
         if (label.type === 'barcode' && barcode.mode === 'serial') {
             const perPage = Math.max(cellCount, 0);
-            if (perPage === 0) return [[]];
-            if (serialImages.length === 0) return [[]];
-            const totalPages = Math.ceil(serialImages.length / perPage);
-            return Array.from({ length: totalPages }, (_, pageIndex) => {
-                const start = pageIndex * perPage;
-                return serialImages.slice(start, start + perPage);
-            });
+            if (perPage === 0) return [[] as string[]];
+            if (serialImages.length === 0) return [[] as string[]];
+            return chunk(serialImages, perPage);
         }
         return [Array.from({ length: cellCount }, () => '')];
     }, [label.type, barcode.mode, cellCount, serialImages]);
+
+    const queueCells = useMemo(() => expandQueueItems(queueItems), [queueItems]);
+    const queuePages = useMemo(() => {
+        const perPage = Math.max(cellCount, 0);
+        if (perPage === 0) return [[] as QueueCell[]];
+        if (queueCells.length === 0) return [[] as QueueCell[]];
+        return chunk(queueCells, perPage);
+    }, [queueCells, cellCount]);
+
+    const pages = mode === 'queue' ? queuePages : regularPages;
 
     return (
         <div
@@ -85,7 +100,8 @@ function Sheet({ className, ...rest }: SheetProps) {
                     label,
                     sheet,
                     layout,
-                    barcodeImage: repeatBarcodeImage,
+                    barcodeImage: mode === 'queue' ? '' : repeatBarcodeImage,
+                    includeCellStyles: mode !== 'queue',
                 })}
             </style>
             {pages.map((pageValues, pageIndex) => (
@@ -102,30 +118,69 @@ function Sheet({ className, ...rest }: SheetProps) {
                     }}
                 >
                     <div className="GRID">
-                        {pageValues.map((value, i) => (
-                            // biome-ignore lint/suspicious/noArrayIndexKey: grid cells have no stable identity
-                            <div className="CELL" key={i}>
-                                {!paddingOverflows &&
-                                    (label.type === 'image' ? (
-                                        <div className="LABEL-IMAGE" />
-                                    ) : label.type === 'barcode' ? (
-                                        barcode.mode === 'repeat' ? (
-                                            repeatBarcodeImage ? (
-                                                <div className="LABEL-BARCODE" />
-                                            ) : null
-                                        ) : value ? (
-                                            <div
-                                                className="LABEL-BARCODE"
-                                                style={{
-                                                    backgroundImage: `url("${value}")`,
-                                                }}
-                                            />
-                                        ) : null
-                                    ) : (
-                                        <p>{text.data}</p>
-                                    ))}
-                            </div>
-                        ))}
+                        {mode === 'queue'
+                            ? (pageValues as QueueCell[]).map((cell) => {
+                                  const paddingOverflows =
+                                      sheet.width <=
+                                          cell.label.paddings.left + cell.label.paddings.right ||
+                                      sheet.height <=
+                                          cell.label.paddings.top + cell.label.paddings.bottom;
+                                  return (
+                                      <div
+                                          className="CELL"
+                                          key={cell.key}
+                                          style={{
+                                              padding: formatSides(cell.label.paddings, paper.unit),
+                                              outlineWidth:
+                                                  cell.label.borderWidth > 0
+                                                      ? `${cell.label.borderWidth}pt`
+                                                      : '0',
+                                              outlineOffset:
+                                                  cell.label.borderWidth > 0
+                                                      ? `-${cell.label.borderWidth}pt`
+                                                      : '0',
+                                              outlineColor: cell.label.borderColor,
+                                              outlineStyle: cell.label.borderStyle,
+                                          }}
+                                      >
+                                          {!paddingOverflows ? (
+                                              <LabelCell
+                                                  label={cell.label}
+                                                  content={cell.content}
+                                                  unit={paper.unit}
+                                                  width={sheet.width}
+                                                  height={sheet.height}
+                                                  frameless
+                                              />
+                                          ) : null}
+                                      </div>
+                                  );
+                              })
+                            : (pageValues as string[]).map((value, i) => (
+                                  // biome-ignore lint/suspicious/noArrayIndexKey: grid cells have no stable identity
+                                  <div className="CELL" key={i}>
+                                      {!(sheet.width <= label.paddings.left + label.paddings.right ||
+                                      sheet.height <= label.paddings.top + label.paddings.bottom) &&
+                                          (label.type === 'image' ? (
+                                              <div className="LABEL-IMAGE" />
+                                          ) : label.type === 'barcode' ? (
+                                              barcode.mode === 'repeat' ? (
+                                                  repeatBarcodeImage ? (
+                                                      <div className="LABEL-BARCODE" />
+                                                  ) : null
+                                              ) : value ? (
+                                                  <div
+                                                      className="LABEL-BARCODE"
+                                                      style={{
+                                                          backgroundImage: `url("${value}")`,
+                                                      }}
+                                                  />
+                                              ) : null
+                                          ) : (
+                                              <p>{text.data}</p>
+                                          ))}
+                                  </div>
+                              ))}
                     </div>
                 </div>
             ))}

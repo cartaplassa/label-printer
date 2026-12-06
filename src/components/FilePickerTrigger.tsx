@@ -4,10 +4,16 @@ import { useConfigActions } from '@/store';
 
 type FilePickerTriggerProps = {
     disabled?: boolean;
+    id?: string;
+    onChangeData?: (data: string) => void;
+    onClear?: () => void;
 };
 
 export default function FilePickerTrigger({
     disabled,
+    id = 'picture',
+    onChangeData,
+    onClear,
 }: FilePickerTriggerProps) {
     const { updateImage, resetImage } = useConfigActions();
 
@@ -15,15 +21,18 @@ export default function FilePickerTrigger({
         const file = event.target.files?.[0];
 
         if (!file) {
-            resetImage();
+            if (onClear) onClear();
+            else resetImage();
             return;
         }
 
         const reader = new FileReader();
         reader.onload = (loadEvent) => {
             const result = loadEvent.target?.result;
-
-            if (typeof result === 'string') updateImage({ data: result });
+            if (typeof result === 'string') {
+                if (onChangeData) onChangeData(result);
+                else updateImage({ data: result });
+            }
         };
         reader.readAsDataURL(file);
     };
@@ -31,7 +40,7 @@ export default function FilePickerTrigger({
     return (
         <Input
             disabled={disabled}
-            id="picture"
+            id={id}
             type="file"
             onChange={handleImageChange}
         />

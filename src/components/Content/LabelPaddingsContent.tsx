@@ -1,8 +1,5 @@
-import { NumberSetter } from '@/components/NumberSetter';
-import { paddingLimit } from '@/domain/config';
-import { SIDES } from '@/domain/paper';
-import { capitalize } from '@/lib/capitalize';
 import { useConfigActions, useLabel, usePaperSize, useSheet } from '@/store';
+import { LabelPaddingsFields } from '@/components/Fields/LabelPaddingsFields';
 
 export function LabelPaddingsContent() {
     const label = useLabel();
@@ -11,18 +8,12 @@ export function LabelPaddingsContent() {
     const { setLabelPadding } = useConfigActions();
 
     return (
-        <>
-            {SIDES.map((side) => (
-                <NumberSetter
-                    isSubgrid
-                    key={side}
-                    value={label.paddings[side]}
-                    setValue={(newValue) => setLabelPadding(side, newValue)}
-                    max={paddingLimit(side, sheet.width, sheet.height)}
-                    unit={unit}
-                    label={capitalize(side)}
-                />
-            ))}
-        </>
+        <LabelPaddingsFields
+            paddings={label.paddings}
+            width={sheet.width}
+            height={sheet.height}
+            unit={unit}
+            onChangeSide={setLabelPadding}
+        />
     );
 }
