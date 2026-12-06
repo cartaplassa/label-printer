@@ -16,4 +16,6 @@ export const SheetShape = Schema.Struct({
     paddings: PaddingsShape,
     gapX: Schema.Finite,
     gapY: Schema.Finite,
+    width: Schema.Finite,
+    height: Schema.Finite,
 });

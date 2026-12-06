@@ -12,8 +12,8 @@ describe('applyConfigAction', () => {
         });
 
         expect(result.sheet.format).toBe('Letter');
-        expect(result.label.width).toBeCloseTo(1.181);
-        expect(result.label.width).not.toBe(3);
+        expect(result.sheet.width).toBeCloseTo(1.181);
+        expect(result.sheet.width).not.toBe(3);
     });
 
     it('Toggles landscape', () => {
@@ -26,10 +26,9 @@ describe('applyConfigAction', () => {
     it('Applies label, image, text and barcode patches', () => {
         const label = applyConfigAction(config(), {
             _tag: 'updateLabel',
-            patch: { type: 'text', width: 4 },
+            patch: { type: 'text' },
         });
         expect(label.label.type).toBe('text');
-        expect(label.label.width).toBe(4);
 
         const image = applyConfigAction(config(), {
             _tag: 'updateImage',
@@ -74,24 +73,18 @@ describe('applyConfigAction', () => {
         expect(gaps.sheet.gapY).toBe(1);
     });
 
-    it('Applies a sizing config', () => {
+    it('Applies a sheet preset', () => {
         const current = config();
         const result = applyConfigAction(current, {
-            _tag: 'applySizing',
-            sizing: {
-                sheet: { ...current.sheet, format: 'Letter', gapX: 1 },
-                label: {
-                    width: 4,
-                    height: 2,
-                    paddings: current.label.paddings,
-                },
-            },
+            _tag: 'applyPreset',
+            sheet: { ...current.sheet, format: 'Letter', gapX: 1, width: 4, height: 2 },
         });
 
         expect(result.sheet.format).toBe('Letter');
         expect(result.sheet.gapX).toBe(1);
-        expect(result.label.width).toBe(4);
-        expect(result.label.height).toBe(2);
+        expect(result.sheet.width).toBe(4);
+        expect(result.sheet.height).toBe(2);
+        expect(result.label).toEqual(current.label);
     });
 
     it('Resets the image or the whole config', () => {

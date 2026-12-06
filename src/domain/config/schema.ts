@@ -99,8 +99,6 @@ const LabelShape = Schema.Struct({
     borderColor: Schema.String,
     borderStyle: Schema.Literals(BORDER_STYLES),
     borderWidth: Schema.Finite,
-    width: Schema.Finite,
-    height: Schema.Finite,
     paddings: PaddingsShape,
 });
 
@@ -193,8 +191,6 @@ const RawLabelSchema = withFallback(
             DEFAULT_BORDER_STYLE,
         ),
         borderWidth: finiteNumber(DEFAULT_BORDER_WIDTH),
-        width: finiteNumber(DEFAULT_LABEL_WIDTH),
-        height: finiteNumber(DEFAULT_LABEL_HEIGHT),
         paddings: PaddingsSchema,
     }),
     createDefaultLabelConfig(),
@@ -212,6 +208,8 @@ const RawSheetSchema = withFallback(
         paddings: PaddingsSchema,
         gapX: finiteNumber(0),
         gapY: finiteNumber(0),
+        width: finiteNumber(DEFAULT_LABEL_WIDTH),
+        height: finiteNumber(DEFAULT_LABEL_HEIGHT),
     }),
     createDefaultSheetConfig(),
 );
@@ -256,13 +254,9 @@ function normalizeRaw(raw: RawConfig): Config {
         paper.width,
         paper.height,
     );
-    const labelWidth = clamp(raw.label.width, 0, paper.width);
-    const labelHeight = clamp(raw.label.height, 0, paper.height);
-    const labelPaddings = clampPaddings(
-        raw.label.paddings,
-        labelWidth,
-        labelHeight,
-    );
+    const width = clamp(raw.sheet.width, 0, paper.width);
+    const height = clamp(raw.sheet.height, 0, paper.height);
+    const labelPaddings = clampPaddings(raw.label.paddings, width, height);
     const fontWeight = fitFontPaddings(raw.text.fontWeight, [
         FONTS[raw.text.fontFamily].minWeight,
         FONTS[raw.text.fontFamily].maxWeight,
@@ -285,16 +279,16 @@ function normalizeRaw(raw: RawConfig): Config {
             borderColor: raw.label.borderColor,
             borderStyle: raw.label.borderStyle,
             borderWidth: clamp(raw.label.borderWidth, 0, BORDER_WIDTH_MAX),
-            width: labelWidth,
-            height: labelHeight,
             paddings: labelPaddings,
         },
         sheet: {
             format: raw.sheet.format,
             landscape: raw.sheet.landscape,
             paddings: sheetPaddings,
-            gapX: clamp(raw.sheet.gapX, 0, labelWidth),
-            gapY: clamp(raw.sheet.gapY, 0, labelHeight),
+            gapX: clamp(raw.sheet.gapX, 0, width),
+            gapY: clamp(raw.sheet.gapY, 0, height),
+            width,
+            height,
         },
     };
 }

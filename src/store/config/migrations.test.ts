@@ -1,7 +1,7 @@
 import { Option } from 'effect';
 import { describe, expect, it } from 'vitest';
 import { createDefaultConfig } from '@/domain/config';
-import { decodeV2, migrateToV1, migrateToV2 } from './migrations';
+import { decodeConfig, migrateToV1, migrateToV2 } from './migrations';
 
 const unwrap = <A>(option: Option.Option<A>): A => {
     if (Option.isNone(option)) throw new Error('Expected Some');
@@ -103,12 +103,12 @@ describe('migrateToV2', () => {
 
 describe('decodeV2', () => {
     it('Normalizes valid current state', () => {
-        expect(unwrap(decodeV2(createDefaultConfig()))).toEqual(
+        expect(unwrap(decodeConfig(createDefaultConfig()))).toEqual(
             createDefaultConfig(),
         );
     });
 
     it('Returns None for invalid current state', () => {
-        expect(Option.isNone(decodeV2(null))).toBe(true);
+        expect(Option.isNone(decodeConfig(null))).toBe(true);
     });
 });

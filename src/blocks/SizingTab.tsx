@@ -1,4 +1,3 @@
-import { LabelPaddingsItem } from '@/components/Sizing/LabelPaddingsItem';
 import { LabelSizeItem } from '@/components/Sizing/LabelSizeItem';
 import { PaperControls } from '@/components/Sizing/PaperControls';
 import { PresetItem } from '@/components/Sizing/PresetItem';
@@ -12,13 +11,18 @@ export function SizingTab() {
             <PaperControls />
             <Accordion
                 className="w-full"
-                defaultValue={['saved-presets', 'sheet-paddings']}
+                defaultValue={[
+                    'saved-presets',
+                    'sheet-paddings',
+                    'sheet-gap',
+                    'label-size',
+                ]}
+                multiple
             >
                 <PresetItem />
                 <SheetPaddingsItem />
                 <SheetGapItem />
                 <LabelSizeItem />
-                <LabelPaddingsItem />
             </Accordion>
         </div>
     );

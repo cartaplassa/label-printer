@@ -1,10 +1,9 @@
 import { NumberSetter } from '@/components/NumberSetter';
-import { useConfigActions, useLabel, usePaperSize, useSheet } from '@/store';
+import { useConfigActions, usePaperSize, useSheet } from '@/store';
 import { CustomAccordionItem } from './CustomAccordionItem';
 
 export function SheetGapItem() {
-    const { gapX, gapY } = useSheet();
-    const { width, height } = useLabel();
+    const { gapX, gapY, width, height } = useSheet();
     const { unit } = usePaperSize();
     const { updateSheet } = useConfigActions();
 

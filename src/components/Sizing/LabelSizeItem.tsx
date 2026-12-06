@@ -1,18 +1,18 @@
 import { NumberSetter } from '@/components/NumberSetter';
-import { useConfigActions, useLabel, usePaperSize } from '@/store';
+import { useConfigActions, usePaperSize, useSheet } from '@/store';
 import { CustomAccordionItem } from './CustomAccordionItem';
 
 export function LabelSizeItem() {
-    const { width, height } = useLabel();
+    const { width, height } = useSheet();
     const { width: paperWidth, height: paperHeight, unit } = usePaperSize();
-    const { updateLabel } = useConfigActions();
+    const { updateSheet } = useConfigActions();
 
     return (
         <CustomAccordionItem value="label-size" title="Label size" isGrid>
             <NumberSetter
                 isSubgrid
                 value={width}
-                setValue={(width) => updateLabel({ width })}
+                setValue={(width) => updateSheet({ width })}
                 max={paperWidth}
                 unit={unit}
                 label="Width"
@@ -20,7 +20,7 @@ export function LabelSizeItem() {
             <NumberSetter
                 isSubgrid
                 value={height}
-                setValue={(height) => updateLabel({ height })}
+                setValue={(height) => updateSheet({ height })}
                 max={paperHeight}
                 unit={unit}
                 label="Height"

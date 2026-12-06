@@ -3,22 +3,22 @@ import { type SubmitEventHandler, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
-    SIZING_PRESET_NAME_MAX_LENGTH,
-    useSizing,
-    useSizingPresetsActions,
+    PRESET_NAME_MAX_LENGTH,
+    useSheet,
+    usePresetActions,
 } from '@/store';
 
 export function PresetForm() {
     const [name, setName] = useState('');
-    const sizing = useSizing();
-    const { savePreset } = useSizingPresetsActions();
+    const sheet = useSheet();
+    const { savePreset } = usePresetActions();
     const trimmedName = name.trim();
 
     const handleSubmit: SubmitEventHandler<HTMLFormElement> = (event) => {
         event.preventDefault();
         if (!trimmedName) return;
 
-        savePreset(trimmedName, sizing);
+        savePreset(trimmedName, sheet);
         setName('');
     };
 
@@ -27,7 +27,7 @@ export function PresetForm() {
             <Input
                 aria-label="Preset name"
                 placeholder="Preset name"
-                maxLength={SIZING_PRESET_NAME_MAX_LENGTH}
+                maxLength={PRESET_NAME_MAX_LENGTH}
                 value={name}
                 onChange={(event) => setName(event.target.value)}
             />

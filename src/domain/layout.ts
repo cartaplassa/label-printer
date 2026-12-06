@@ -30,8 +30,8 @@ export function computeGridLayout(
         paper.width - sheet.paddings.left - sheet.paddings.right;
     const availableHeight =
         paper.height - sheet.paddings.top - sheet.paddings.bottom;
-    const columns = countCells(availableWidth, label.width, sheet.gapX);
-    const rows = countCells(availableHeight, label.height, sheet.gapY);
+    const columns = countCells(availableWidth, sheet.width, sheet.gapX);
+    const rows = countCells(availableHeight, sheet.height, sheet.gapY);
 
     return {
         paper,
@@ -39,7 +39,7 @@ export function computeGridLayout(
         rows,
         cellCount: Math.min(columns * rows, MAX_LABEL_COUNT),
         paddingOverflows:
-            label.width <= label.paddings.left + label.paddings.right ||
-            label.height <= label.paddings.top + label.paddings.bottom,
+            sheet.width <= label.paddings.left + label.paddings.right ||
+            sheet.height <= label.paddings.top + label.paddings.bottom,
     };
 }

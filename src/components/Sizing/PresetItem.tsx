@@ -10,17 +10,17 @@ import {
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
-    SizingPresetsSchema,
-    useSizingPresets,
-    useSizingPresetsActions,
+    PresetsSchema,
+    usePresets,
+    usePresetActions,
 } from '@/store';
 import { CustomAccordionItem } from './CustomAccordionItem';
 import { PresetForm } from './PresetForm';
 import { PresetRow } from './PresetRow';
 
 export function PresetItem() {
-    const presets = useSizingPresets();
-    const { deletePresets, importPresets } = useSizingPresetsActions();
+    const presets = usePresets();
+    const { deletePresets, importPresets } = usePresetActions();
     const [isEditMode, setIsEditMode] = useState(false);
     const [selectedIds, setSelectedIds] = useState<Set<string>>(
         () => new Set(),
@@ -77,7 +77,7 @@ export function PresetItem() {
 
         try {
             const text = await navigator.clipboard.readText();
-            const parsed = Schema.decodeUnknownOption(SizingPresetsSchema)(
+            const parsed = Schema.decodeUnknownOption(PresetsSchema)(
                 JSON.parse(text),
             );
 

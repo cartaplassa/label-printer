@@ -34,7 +34,6 @@ describe('normalizeConfig', () => {
                 borderColor: 1,
                 borderStyle: 'bogus',
                 borderWidth: 'wide',
-                width: 'x',
                 paddings: { top: null },
             },
             sheet: {
@@ -43,6 +42,8 @@ describe('normalizeConfig', () => {
                 paddings: 9,
                 gapX: -2,
                 gapY: null,
+                width: 'x',
+                height: 999,
             },
         });
 
@@ -57,7 +58,7 @@ describe('normalizeConfig', () => {
         expect(config.barcode.height).toBe(1);
         expect(config.barcode.includeText).toBe(false);
         expect(config.label.type).toBe('image');
-        expect(config.label.width).toBe(3);
+        expect(config.sheet.width).toBe(3);
         expect(config.sheet.format).toBe('A4');
         expect(config.sheet.landscape).toBe(false);
         expect(config.sheet.gapX).toBe(0);
@@ -66,8 +67,6 @@ describe('normalizeConfig', () => {
     it('Clamps dimensions, paddings and gaps to paper and label size', () => {
         const config = normalizeConfig({
             label: {
-                width: 100,
-                height: 100,
                 paddings: { top: 10, right: 10, bottom: 10, left: 10 },
             },
             sheet: {
@@ -75,11 +74,13 @@ describe('normalizeConfig', () => {
                 landscape: true,
                 gapX: 100,
                 gapY: 100,
+                width: 100,
+                height: 100,
             },
         });
 
-        expect(config.label.width).toBeCloseTo(21);
-        expect(config.label.height).toBeCloseTo(14.8);
+        expect(config.sheet.width).toBeCloseTo(21);
+        expect(config.sheet.height).toBeCloseTo(14.8);
         expect(config.label.paddings.top).toBeCloseTo(7.4);
         expect(config.label.paddings.bottom).toBeCloseTo(7.4);
         expect(config.label.paddings.left).toBeCloseTo(10);

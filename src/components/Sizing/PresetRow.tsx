@@ -16,14 +16,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/cn';
 import {
-    SIZING_PRESET_NAME_MAX_LENGTH,
-    type SizingPreset,
+    PRESET_NAME_MAX_LENGTH,
+    type Preset,
     useConfigActions,
-    useSizingPresetsActions,
+    usePresetActions,
 } from '@/store';
 
 interface PresetRowProps {
-    preset: SizingPreset;
+    preset: Preset;
     isEditMode: boolean;
     isSelected: boolean;
     onToggleSelected: (id: string) => void;
@@ -37,8 +37,8 @@ export function PresetRow({
 }: PresetRowProps) {
     const [isRenaming, setIsRenaming] = useState(false);
     const [name, setName] = useState(preset.name);
-    const { applySizing } = useConfigActions();
-    const { renamePreset } = useSizingPresetsActions();
+    const { applyPreset } = useConfigActions();
+    const { renamePreset } = usePresetActions();
     const trimmedName = name.trim();
 
     useEffect(() => {
@@ -69,7 +69,7 @@ export function PresetRow({
                 <Input
                     aria-label="Configuration name"
                     className="h-7 text-sm"
-                    maxLength={SIZING_PRESET_NAME_MAX_LENGTH}
+                    maxLength={PRESET_NAME_MAX_LENGTH}
                     value={name}
                     autoFocus
                     onChange={(event) => setName(event.target.value)}
@@ -129,7 +129,7 @@ export function PresetRow({
             <div className="flex shrink-0 items-center gap-1">
                 <Button
                     variant="outline"
-                    onClick={() => applySizing(preset.sizing)}
+                    onClick={() => applyPreset(preset.sheet)}
                     aria-label={`Apply ${preset.name}`}
                     title="Apply configuration"
                 >

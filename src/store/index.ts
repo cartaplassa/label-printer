@@ -7,14 +7,13 @@ export {
     useLabel,
     usePaperSize,
     useSheet,
-    useSizing,
     useText,
 } from './selectors';
-export type { SizingPreset, SizingPresetsActions } from './sizingPresets';
+export type { Preset, PresetActions } from './sheetPresets';
 export {
-    SIZING_PRESET_NAME_MAX_LENGTH,
-    SizingPresetsSchema,
-    sizingPresetsAtom,
-    useSizingPresets,
-    useSizingPresetsActions,
-} from './sizingPresets';
+    PRESET_NAME_MAX_LENGTH,
+    PresetsSchema,
+    presetsAtom,
+    usePresetActions,
+    usePresets,
+} from './sheetPresets';

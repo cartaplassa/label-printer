@@ -2,7 +2,7 @@ import { useAtomSet } from '@effect/atom-react';
 import { Atom } from 'effect/reactivity';
 import { useMemo } from 'react';
 import {
-    applySizingConfig,
+    applyPreset,
     type BarcodePatch,
     type Config,
     convertConfigUnits,
@@ -11,8 +11,8 @@ import {
     type ImagePatch,
     type LabelPatch,
     normalizeConfig,
+    type SheetConfig,
     type SheetPatch,
-    type SizingConfig,
     type TextPatch,
 } from '@/domain/config';
 import {
@@ -34,7 +34,7 @@ export interface ConfigActions {
     setLabelPadding: (side: Side, value: number) => void;
     updateSheet: (patch: SheetPatch) => void;
     setSheetPadding: (side: Side, value: number) => void;
-    applySizing: (sizing: SizingConfig) => void;
+    applyPreset: (sheet: SheetConfig) => void;
     resetImage: () => void;
     resetConfig: () => void;
 }
@@ -57,7 +57,7 @@ export type ConfigAction =
           readonly side: Side;
           readonly value: number;
       }
-    | { readonly _tag: 'applySizing'; readonly sizing: SizingConfig }
+    | { readonly _tag: 'applyPreset'; readonly sheet: SheetConfig }
     | { readonly _tag: 'resetImage' }
     | { readonly _tag: 'resetConfig' };
 
@@ -145,8 +145,8 @@ export const applyConfigAction = (
                     ),
                 },
             });
-        case 'applySizing':
-            return applySizingConfig(config, action.sizing);
+        case 'applyPreset':
+            return applyPreset(config, action.sheet);
         case 'resetImage':
             return normalizeConfig({
                 ...config,
@@ -186,7 +186,7 @@ export const useConfigActions = (): ConfigActions => {
             updateSheet: (patch) => setConfig({ _tag: 'updateSheet', patch }),
             setSheetPadding: (side, value) =>
                 setConfig({ _tag: 'setSheetPadding', side, value }),
-            applySizing: (sizing) => setConfig({ _tag: 'applySizing', sizing }),
+            applyPreset: (sheet) => setConfig({ _tag: 'applyPreset', sheet }),
             resetImage: () => setConfig({ _tag: 'resetImage' }),
             resetConfig: () => setConfig({ _tag: 'resetConfig' }),
         }),

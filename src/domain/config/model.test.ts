@@ -47,11 +47,11 @@ describe('convertConfigUnits', () => {
         const config = createDefaultConfig();
         const converted = convertConfigUnits(config, 'cm', 'in');
 
-        expect(converted.label.width).toBeCloseTo(1.181);
-        expect(converted.label.height).toBeCloseTo(0.394);
+        expect(converted.sheet.width).toBeCloseTo(1.181);
+        expect(converted.sheet.height).toBeCloseTo(0.394);
         expect(converted.label.paddings.top).toBeCloseTo(0.039);
         expect(converted.sheet.paddings.left).toBeCloseTo(0.039);
-        expect(config.label.width).toBe(3);
+        expect(config.sheet.width).toBe(3);
     });
 
     it('Returns the same object when units match', () => {

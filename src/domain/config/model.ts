@@ -93,8 +93,6 @@ export interface LabelConfig {
     borderColor: string;
     borderStyle: BorderStyle;
     borderWidth: number; // pt
-    width: number; // uom
-    height: number; // uom
     paddings: Sides<number>;
 }
 
@@ -104,6 +102,8 @@ export interface SheetConfig {
     paddings: Sides<number>;
     gapX: number;
     gapY: number;
+    width: number; // label/cell width, uom
+    height: number; // label/cell height, uom
 }
 
 export interface Config {
@@ -114,15 +114,6 @@ export interface Config {
     sheet: SheetConfig;
 }
 
-export type LabelSizingConfig = Pick<
-    LabelConfig,
-    'width' | 'height' | 'paddings'
->;
-
-export interface SizingConfig {
-    sheet: SheetConfig;
-    label: LabelSizingConfig;
-}
 
 type PartialNullable<T> = {
     [P in keyof T]?: T[P] | null | undefined;
@@ -211,8 +202,6 @@ export const createDefaultLabelConfig = (): LabelConfig => ({
     borderColor: DEFAULT_BORDER_COLOR,
     borderStyle: DEFAULT_BORDER_STYLE,
     borderWidth: DEFAULT_BORDER_WIDTH,
-    width: DEFAULT_LABEL_WIDTH,
-    height: DEFAULT_LABEL_HEIGHT,
     paddings: createPaddings(),
 });
 
@@ -222,6 +211,8 @@ export const createDefaultSheetConfig = (): SheetConfig => ({
     paddings: createPaddings(),
     gapX: 0,
     gapY: 0,
+    width: DEFAULT_LABEL_WIDTH,
+    height: DEFAULT_LABEL_HEIGHT,
 });
 
 export function createDefaultConfig(): Config {
@@ -290,8 +281,6 @@ export function convertConfigUnits(
         ...config,
         label: {
             ...config.label,
-            width: convert(config.label.width),
-            height: convert(config.label.height),
             paddings: mapPaddings(config.label.paddings, convert),
         },
         sheet: {
@@ -299,6 +288,8 @@ export function convertConfigUnits(
             paddings: mapPaddings(config.sheet.paddings, convert),
             gapX: convert(config.sheet.gapX),
             gapY: convert(config.sheet.gapY),
+            width: convert(config.sheet.width),
+            height: convert(config.sheet.height),
         },
     };
 }

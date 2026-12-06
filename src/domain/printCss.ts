@@ -29,8 +29,8 @@ export function buildPrintCss({
     barcodeImage,
 }: PrintCssOptions): string {
     const { unit } = layout.paper;
-    const width = formatLength(label.width, unit);
-    const height = formatLength(label.height, unit);
+    const width = formatLength(sheet.width, unit);
+    const height = formatLength(sheet.height, unit);
     const barcodeBackground = barcodeImage
         ? `background-image: url("${barcodeImage}");`
         : '';

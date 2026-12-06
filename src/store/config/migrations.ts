@@ -89,5 +89,27 @@ export const migrateToV2: Migration = (state) =>
         };
     });
 
-export const decodeV2 = (state: unknown): Option.Option<Config> =>
+export const migrateToV3: Migration = (state) =>
+    Option.map(Schema.decodeUnknownOption(V2Schema)(state), (old) => {
+        const label = old.label;
+        const sheet = old.sheet;
+
+        return {
+            ...old,
+            label: {
+                type: label.type,
+                borderColor: label.borderColor,
+                borderStyle: label.borderStyle,
+                borderWidth: label.borderWidth,
+                paddings: label.paddings,
+            },
+            sheet: {
+                ...sheet,
+                width: sheet.width ?? label.width,
+                height: sheet.height ?? label.height,
+            },
+        };
+    });
+
+export const decodeConfig = (state: unknown): Option.Option<Config> =>
     Option.map(Schema.decodeUnknownOption(V2Schema)(state), normalizeConfig);

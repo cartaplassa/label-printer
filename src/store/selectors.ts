@@ -2,11 +2,9 @@ import { useAtomValue } from '@effect/atom-react';
 import { useMemo } from 'react';
 import {
     type BarcodeConfig,
-    getSizingConfig,
     type ImageConfig,
     type LabelConfig,
     type SheetConfig,
-    type SizingConfig,
     type TextConfig,
 } from '@/domain/config';
 import { computeGridLayout, type GridLayout } from '@/domain/layout';
@@ -27,13 +25,6 @@ export const useLabel = (): LabelConfig =>
 
 export const useSheet = (): SheetConfig =>
     useAtomValue(configAtom, (config) => config.sheet);
-
-export function useSizing(): SizingConfig {
-    const label = useLabel();
-    const sheet = useSheet();
-
-    return useMemo(() => getSizingConfig({ label, sheet }), [label, sheet]);
-}
 
 export function usePaperSize(): PaperSize {
     const format = useAtomValue(configAtom, (config) => config.sheet.format);
