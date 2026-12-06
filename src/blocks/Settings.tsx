@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { Link, Redirect, Route, Switch, useLocation } from 'wouter';
-import { Logo } from '@/components/Logo';
 import PrintButton from '@/components/PrintButton';
 import ReloadFrame from '@/components/ReloadFrame';
 import RepoLink from '@/components/RepoLink';
@@ -53,18 +52,20 @@ export function SettingsContent({
 }) {
     return (
         <div className="flex h-full min-h-0 flex-col gap-2">
-            <div className="flex items-center gap-2">
-                <Logo className="size-6 shrink-0" />
-                <h1 className="font-semibold">label-printer</h1>
-                <div className="grow" />
-                <PrintButton />
-                <ThemeToggle />
-                <RepoLink />
-                {headerAction}
+            <div className="flex flex-col gap-2 p-2">
+                <div className="flex items-center gap-2">
+                    {/* Place Icon here */}
+                    <h1 className="font-semibold">label-printer</h1>
+                    <div className="grow" />
+                    <PrintButton />
+                    <ThemeToggle />
+                    <RepoLink />
+                    {headerAction}
+                </div>
+                <ReloadFrame />
+                <SettingsTabs />
             </div>
-            <ReloadFrame />
-            <SettingsTabs />
-            <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+            <div className="min-h-0 flex-1 overflow-y-auto">
                 <Switch>
                     <Route
                         path="/"

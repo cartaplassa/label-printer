@@ -162,7 +162,7 @@ export function MobileSettingsWrapper({
                 >
                     <div className="h-1.5 w-12 rounded-full bg-stone-300 dark:bg-stone-600" />
                 </div>
-                <div className="min-h-0 flex-1 overflow-hidden px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+                <div className="min-h-0 flex-1 overflow-hidden pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
                     <SettingsContent />
                 </div>
             </div>

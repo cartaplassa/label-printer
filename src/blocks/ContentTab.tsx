@@ -50,7 +50,7 @@ export function ContentTab() {
     return (
         <Column className="text-balance">
             {mode === 'queue' && (
-                <div className="flex items-center gap-6">
+                <div className="flex items-center gap-6 px-2">
                     <div className="bg-white dark:bg-[#FFFAED] shrink-0 overflow-hidden border w-40 max-w-full">
                         <LabelCell
                             label={label}

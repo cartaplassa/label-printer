@@ -21,10 +21,10 @@ export function CustomAccordionItem({
 }: CustomAccordionItemProps) {
     return (
         <AccordionItem className={cn('', className)} {...{ value, ...rest }}>
-            <AccordionTrigger>{title}</AccordionTrigger>
+            <AccordionTrigger className="px-2">{title}</AccordionTrigger>
             <AccordionContent
                 className={cn(
-                    'gap-4 text-balance overflow-visible p-1',
+                    'gap-4 text-balance overflow-visible p-2',
                     isGrid
                         ? 'grid grid-cols-[min-content_1fr_min-content]'
                         : 'flex flex-col',

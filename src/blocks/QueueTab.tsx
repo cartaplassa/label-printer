@@ -51,7 +51,7 @@ export function QueueTab() {
 
     return (
         <div className="flex h-full min-h-0 flex-col gap-3">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 px-2">
                 <Button
                     className="cursor-pointer"
                     variant={mode === 'regular' ? 'default' : 'outline'}
@@ -86,8 +86,8 @@ export function QueueTab() {
                     Queue is empty. Add a label from Content tab.
                 </div>
             ) : (
-                <div className="min-h-0 flex-1 overflow-y-auto pr-1">
-                    <div className="flex flex-col px-1">
+                <div className="min-h-0 flex-1 overflow-y-auto">
+                    <div className="flex flex-col px-2">
                         {items.map((item, index) => (
                             <QueueItemCard
                                 key={item.id}

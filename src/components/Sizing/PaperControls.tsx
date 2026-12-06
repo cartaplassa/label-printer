@@ -20,7 +20,7 @@ export function PaperControls() {
     const { setPaperFormat, toggleLandscape } = useConfigActions();
 
     return (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 px-2">
             <Select
                 value={format}
                 onValueChange={(next) => {

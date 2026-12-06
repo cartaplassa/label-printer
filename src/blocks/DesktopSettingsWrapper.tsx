@@ -91,7 +91,7 @@ export function DesktopSettingsWrapper({
             >
                 <div className="mx-auto h-full w-px bg-transparent hover:bg-stone-400/60" />
             </div>
-            <div className="flex h-full w-full min-w-0 flex-col p-2">
+            <div className="flex h-full w-full min-w-0 flex-col">
                 <SettingsContent />
             </div>
         </aside>
