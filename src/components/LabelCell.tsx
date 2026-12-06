@@ -90,7 +90,6 @@ function ScaledLabelFrame({
                 rect.width / canonicalW,
                 rect.height / canonicalH,
             );
-            console.log(rect.width, rect.height, canonicalW, canonicalH, next);
             if (Number.isFinite(next) && next > 0) setScale(next);
         };
 
