@@ -39,53 +39,61 @@ export function BorderFields({
                 max={BORDER_WIDTH_MAX}
                 step={0.01}
             />
-            <Row>
-                <label htmlFor={`${idPrefix}-border-color-selector`}>
-                    Color
-                </label>
-                <ColorPickerPreset
-                    id={`${idPrefix}-border-color-selector`}
-                    withAlpha
-                    value={label.borderColor}
-                    onValueChange={(borderColor: string) =>
-                        onChange({ borderColor })
-                    }
-                />
-                <label htmlFor={`${idPrefix}-border-style-select`}>Style</label>
-                <Select
-                    value={label.borderStyle}
-                    onValueChange={(borderStyle) =>
-                        onChange({ borderStyle: borderStyle as BorderStyle })
-                    }
-                >
-                    <SelectTrigger
-                        id={`${idPrefix}-border-style-select`}
-                        className="w-full grow"
+            <Row className="flex-wrap justify-between">
+                <Row>
+                    <label htmlFor={`${idPrefix}-border-color-selector`}>
+                        Color
+                    </label>
+                    <ColorPickerPreset
+                        id={`${idPrefix}-border-color-selector`}
+                        withAlpha
+                        value={label.borderColor}
+                        onValueChange={(borderColor: string) =>
+                            onChange({ borderColor })
+                        }
+                    />
+                </Row>
+                <Row className="grow max-w-50">
+                    <label htmlFor={`${idPrefix}-border-style-select`}>
+                        Style
+                    </label>
+                    <Select
+                        value={label.borderStyle}
+                        onValueChange={(borderStyle) =>
+                            onChange({
+                                borderStyle: borderStyle as BorderStyle,
+                            })
+                        }
                     >
-                        <SelectValue
-                            render={(props, state) => (
-                                <BorderStyleShowcase
-                                    borderStyle={String(state.value)}
-                                    {...props}
-                                />
-                            )}
-                        />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectGroup>
-                            {BORDER_STYLES.map((borderStyle) => (
-                                <SelectItem
-                                    key={borderStyle}
-                                    value={borderStyle}
-                                >
+                        <SelectTrigger
+                            id={`${idPrefix}-border-style-select`}
+                            className="w-full grow min-w-20"
+                        >
+                            <SelectValue
+                                render={(props, state) => (
                                     <BorderStyleShowcase
-                                        borderStyle={borderStyle}
+                                        borderStyle={String(state.value)}
+                                        {...props}
                                     />
-                                </SelectItem>
-                            ))}
-                        </SelectGroup>
-                    </SelectContent>
-                </Select>
+                                )}
+                            />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectGroup>
+                                {BORDER_STYLES.map((borderStyle) => (
+                                    <SelectItem
+                                        key={borderStyle}
+                                        value={borderStyle}
+                                    >
+                                        <BorderStyleShowcase
+                                            borderStyle={borderStyle}
+                                        />
+                                    </SelectItem>
+                                ))}
+                            </SelectGroup>
+                        </SelectContent>
+                    </Select>
+                </Row>
             </Row>
         </>
     );

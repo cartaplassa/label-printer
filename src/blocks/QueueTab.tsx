@@ -78,13 +78,17 @@ export function QueueTab() {
             </div>
 
             {mode !== 'queue' ? (
-                <div className="flex h-full items-center justify-center text-muted-foreground">
-                    Switch to queue mode to build a print list.
-                </div>
+                <CenteredTextBox>
+                    <p>Regular mode selected</p>
+                    <p className="text-xs">
+                        Switch to queue mode to build a print list
+                    </p>
+                </CenteredTextBox>
             ) : items.length === 0 ? (
-                <div className="flex h-full items-center justify-center text-muted-foreground">
-                    Queue is empty. Add a label from Content tab.
-                </div>
+                <CenteredTextBox>
+                    <p>Queue is empty</p>
+                    <p className="text-xs">Add a label from Content tab</p>
+                </CenteredTextBox>
             ) : (
                 <div className="min-h-0 flex-1 overflow-y-auto">
                     <div className="flex flex-col px-2">
@@ -360,6 +364,22 @@ function QueueItemCard({
         </div>
     );
 }
+
+const CenteredTextBox = ({
+    className,
+    children,
+    ...rest
+}: ComponentPropsWithRef<'div'>) => (
+    <div
+        className={cn(
+            'flex p-2 h-full text-center flex-col items-center justify-center text-muted-foreground',
+            className,
+        )}
+        {...rest}
+    >
+        {children}
+    </div>
+);
 
 type DropMarkerProps = Omit<ComponentPropsWithRef<'div'>, 'children'> & {
     active?: boolean;

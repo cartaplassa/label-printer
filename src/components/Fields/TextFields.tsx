@@ -45,50 +45,58 @@ export function TextFields({
                 value={text.data}
                 maxHeight={160}
             />
-            <Row>
-                <label htmlFor={`${idPrefix}-font-family-select`}>Font</label>
-                <Select
-                    value={text.fontFamily}
-                    onValueChange={(fontFamily) =>
-                        onChange({ fontFamily: fontFamily as FontFamily })
-                    }
-                >
-                    <SelectTrigger
-                        id={`${idPrefix}-font-family-select`}
-                        className="w-full grow"
+            <Row className="flex-wrap justify-between">
+                <Row>
+                    <label htmlFor={`${idPrefix}-font-family-select`}>
+                        Font
+                    </label>
+                    <Select
+                        value={text.fontFamily}
+                        onValueChange={(fontFamily) =>
+                            onChange({ fontFamily: fontFamily as FontFamily })
+                        }
                     >
-                        <SelectValue placeholder={FONT_FALLBACK} />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectGroup>
-                            {FONT_FAMILIES.map((font) => (
-                                <SelectItem key={font} value={font}>
-                                    {font}
-                                </SelectItem>
-                            ))}
-                        </SelectGroup>
-                    </SelectContent>
-                </Select>
-                <Button
-                    variant={text.align === 'left' ? 'default' : 'outline'}
-                    onClick={() => onChange({ align: 'left' })}
-                >
-                    <AlignLeft />
-                </Button>
-                <Button
-                    variant={text.align === 'center' ? 'default' : 'outline'}
-                    onClick={() => onChange({ align: 'center' })}
-                >
-                    <AlignCenter />
-                </Button>
-                <Button
-                    variant={text.align === 'right' ? 'default' : 'outline'}
-                    onClick={() => onChange({ align: 'right' })}
-                >
-                    <AlignRight />
-                </Button>
+                        <SelectTrigger
+                            id={`${idPrefix}-font-family-select`}
+                            className="w-full grow"
+                        >
+                            <SelectValue placeholder={FONT_FALLBACK} />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectGroup>
+                                {FONT_FAMILIES.map((font) => (
+                                    <SelectItem key={font} value={font}>
+                                        {font}
+                                    </SelectItem>
+                                ))}
+                            </SelectGroup>
+                        </SelectContent>
+                    </Select>
+                </Row>
+                <Row>
+                    <Button
+                        variant={text.align === 'left' ? 'default' : 'outline'}
+                        onClick={() => onChange({ align: 'left' })}
+                    >
+                        <AlignLeft />
+                    </Button>
+                    <Button
+                        variant={
+                            text.align === 'center' ? 'default' : 'outline'
+                        }
+                        onClick={() => onChange({ align: 'center' })}
+                    >
+                        <AlignCenter />
+                    </Button>
+                    <Button
+                        variant={text.align === 'right' ? 'default' : 'outline'}
+                        onClick={() => onChange({ align: 'right' })}
+                    >
+                        <AlignRight />
+                    </Button>
+                </Row>
             </Row>
-            <Row className="justify-between">
+            <Row className="justify-between flex-wrap">
                 <Row>
                     <label htmlFor={`${idPrefix}-color-selector`}>
                         Text&nbsp;color

@@ -258,7 +258,7 @@ export function BarcodeFields({
                     </SelectContent>
                 </Select>
             </Row>
-            <Row className="justify-between">
+            <Row className="justify-between flex-wrap">
                 <Row>
                     <label htmlFor={`${idPrefix}-text-control`}>
                         Show text
