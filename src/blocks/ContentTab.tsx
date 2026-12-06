@@ -1,34 +1,34 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import { Column } from '@/components/Column';
 import { BarcodeContent } from '@/components/Content/BarcodeContent';
 import { BorderContent } from '@/components/Content/BorderContent';
-import { Column } from '@/components/Column';
 import { ImageContent } from '@/components/Content/ImageContent';
 import { LabelPaddingsContent } from '@/components/Content/LabelPaddingsContent';
 import { TextContent } from '@/components/Content/TextContent';
 import { LabelCell } from '@/components/LabelCell';
+import { LabelTypeRadio } from '@/components/LabelTypeRadio';
+import { Row } from '@/components/Row';
 import { CustomAccordionItem } from '@/components/Sizing/CustomAccordionItem';
 import { Accordion } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
-import { Field, FieldContent } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { RadioGroup } from '@/components/ui/radio-group';
 import { isLabelType, LABEL_TYPES } from '@/domain/config';
 import { clampAmount, getQueueItemPreviewContent } from '@/domain/queue';
-import { capitalize } from '@/lib/capitalize';
 import {
+    useBarcode,
     useConfigActions,
     useImage,
     useLabel,
-    useBarcode,
     usePaperSize,
     useQueueActions,
     useQueueMode,
     useSheet,
     useText,
 } from '@/store';
-import { Row } from '@/components/Row';
 
 export function ContentTab() {
+    const queueAmountInputId = useId();
     const label = useLabel();
     const sheet = useSheet();
     const image = useImage();
@@ -63,13 +63,13 @@ export function ContentTab() {
                     <div className="flex flex-col gap-2">
                         <Row className="flex-wrap">
                             <label
-                                htmlFor="add-to-queue-amount"
+                                htmlFor={queueAmountInputId}
                                 className="text-sm"
                             >
                                 Amount
                             </label>
                             <Input
-                                id="add-to-queue-amount"
+                                id={queueAmountInputId}
                                 type="number"
                                 min={1}
                                 step={1}
@@ -120,21 +120,11 @@ export function ContentTab() {
                         className="flex items-center gap-2 col-span-3 p-2"
                     >
                         {LABEL_TYPES.map((labelType) => (
-                            <Field
-                                className="flex-1"
-                                orientation="horizontal"
+                            <LabelTypeRadio
                                 key={labelType}
-                            >
-                                <RadioGroupItem
-                                    id={`label-type-${labelType}`}
-                                    value={labelType}
-                                />
-                                <FieldContent>
-                                    <label htmlFor={`label-type-${labelType}`}>
-                                        {capitalize(labelType)}
-                                    </label>
-                                </FieldContent>
-                            </Field>
+                                labelType={labelType}
+                                className="flex-1"
+                            />
                         ))}
                     </RadioGroup>
                 </CustomAccordionItem>

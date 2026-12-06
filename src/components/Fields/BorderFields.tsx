@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef } from 'react';
+import { useId, type ComponentPropsWithRef } from 'react';
 import { ColorPickerPreset } from '@/components/ColorPickerPreset';
 import { NumberSetter } from '@/components/NumberSetter';
 import {
@@ -21,14 +21,11 @@ import { Row } from '@/components/Row';
 export interface BorderFieldsProps {
     label: LabelConfig;
     onChange: (patch: Partial<LabelConfig>) => void;
-    idPrefix?: string;
 }
 
-export function BorderFields({
-    label,
-    onChange,
-    idPrefix = 'label',
-}: BorderFieldsProps) {
+export function BorderFields({ label, onChange }: BorderFieldsProps) {
+    const borderColorPickerId = useId();
+    const borderStyleSelectId = useId();
     return (
         <>
             <NumberSetter
@@ -41,11 +38,9 @@ export function BorderFields({
             />
             <Row className="flex-wrap justify-between">
                 <Row>
-                    <label htmlFor={`${idPrefix}-border-color-selector`}>
-                        Color
-                    </label>
+                    <label htmlFor={borderColorPickerId}>Color</label>
                     <ColorPickerPreset
-                        id={`${idPrefix}-border-color-selector`}
+                        id={borderColorPickerId}
                         withAlpha
                         value={label.borderColor}
                         onValueChange={(borderColor: string) =>
@@ -54,9 +49,7 @@ export function BorderFields({
                     />
                 </Row>
                 <Row className="grow max-w-50">
-                    <label htmlFor={`${idPrefix}-border-style-select`}>
-                        Style
-                    </label>
+                    <label htmlFor={borderStyleSelectId}>Style</label>
                     <Select
                         value={label.borderStyle}
                         onValueChange={(borderStyle) =>
@@ -66,7 +59,7 @@ export function BorderFields({
                         }
                     >
                         <SelectTrigger
-                            id={`${idPrefix}-border-style-select`}
+                            id={borderStyleSelectId}
                             className="w-full grow min-w-20"
                         >
                             <SelectValue

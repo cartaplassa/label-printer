@@ -26,18 +26,18 @@ import {
     type TextConfig,
 } from '@/domain/config';
 import { Row } from '@/components/Row';
+import { useId } from 'react';
 
 export interface TextFieldsProps {
     value: TextConfig;
     onChange: (patch: Partial<TextConfig>) => void;
-    idPrefix?: string;
 }
 
-export function TextFields({
-    value: text,
-    onChange,
-    idPrefix = 'text',
-}: TextFieldsProps) {
+export function TextFields({ value: text, onChange }: TextFieldsProps) {
+    const fontFamilySelectId = useId();
+    const colorSelectorId = useId();
+    const wrapToggleId = useId();
+
     return (
         <>
             <ExpandableTextarea
@@ -47,9 +47,7 @@ export function TextFields({
             />
             <Row className="flex-wrap justify-between">
                 <Row>
-                    <label htmlFor={`${idPrefix}-font-family-select`}>
-                        Font
-                    </label>
+                    <label htmlFor={fontFamilySelectId}>Font</label>
                     <Select
                         value={text.fontFamily}
                         onValueChange={(fontFamily) =>
@@ -57,7 +55,7 @@ export function TextFields({
                         }
                     >
                         <SelectTrigger
-                            id={`${idPrefix}-font-family-select`}
+                            id={fontFamilySelectId}
                             className="w-full grow"
                         >
                             <SelectValue placeholder={FONT_FALLBACK} />
@@ -98,20 +96,18 @@ export function TextFields({
             </Row>
             <Row className="justify-between flex-wrap">
                 <Row>
-                    <label htmlFor={`${idPrefix}-color-selector`}>
-                        Text&nbsp;color
-                    </label>
+                    <label htmlFor={colorSelectorId}>Text&nbsp;color</label>
                     <ColorPickerPreset
-                        id={`${idPrefix}-color-selector`}
+                        id={colorSelectorId}
                         withAlpha
                         value={text.color}
                         onValueChange={(color: string) => onChange({ color })}
                     />
                 </Row>
                 <Row>
-                    <label htmlFor={`${idPrefix}-wrap-control`}>Wrap</label>
+                    <label htmlFor={wrapToggleId}>Wrap</label>
                     <Button
-                        id={`${idPrefix}-wrap-control`}
+                        id={wrapToggleId}
                         onClick={() => onChange({ wrap: !text.wrap })}
                     >
                         {text.wrap ? <WrapText /> : <AlignJustify />}

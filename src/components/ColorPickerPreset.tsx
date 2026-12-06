@@ -66,14 +66,12 @@ export const ColorPickerPreset = ({
             className="w-full max-w-64"
             defaultFormat="rgba"
             format="hsla"
+            ids={{ trigger: id }}
             {...rest}
             onValueChange={handleValueChange}
         >
             <ColorPickerControl>
-                <div
-                    className={cn('flex items-stretch gap-2', className)}
-                    id={id}
-                >
+                <div className={cn('flex items-stretch gap-2', className)}>
                     <ColorPickerTrigger disabled={disabled} asChild>
                         <Button variant="outline">
                             <ColorPickerSwatchPreview />

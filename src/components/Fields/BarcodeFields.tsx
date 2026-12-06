@@ -1,5 +1,5 @@
 import { ClipboardPaste, Pencil, PencilOff, Upload } from 'lucide-react';
-import { type ChangeEvent, useMemo, useRef, useState } from 'react';
+import { type ChangeEvent, useId, useMemo, useRef, useState } from 'react';
 import { ColorPickerPreset } from '@/components/ColorPickerPreset';
 import { ExpandableTextarea } from '@/components/ExpandableTextarea';
 import { NumberSetter } from '@/components/NumberSetter';
@@ -57,14 +57,19 @@ const detectFormatFromFileName = (
 export interface BarcodeFieldsProps {
     value: BarcodeConfig;
     onChange: (patch: Partial<BarcodeConfig>) => void;
-    idPrefix?: string;
 }
 
 export function BarcodeFields({
     value: barcode,
     onChange,
-    idPrefix = 'barcode',
 }: BarcodeFieldsProps) {
+    const barsColorPickerId = useId();
+    const textColorPickerId = useId();
+    const includeTextToggleId = useId();
+    const barcodeTypeSelectId = useId();
+    const barcodeSerialFormatSelectId = useId();
+    const barcodeModeSelectId = useId();
+
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [clipboardError, setClipboardError] = useState<string | null>(null);
 
@@ -121,7 +126,7 @@ export function BarcodeFields({
     return (
         <>
             <Row>
-                <label htmlFor={`${idPrefix}-mode-select`}>Mode</label>
+                <label htmlFor={barcodeModeSelectId}>Mode</label>
                 <Select
                     value={barcode.mode}
                     onValueChange={(value) => {
@@ -129,7 +134,7 @@ export function BarcodeFields({
                     }}
                 >
                     <SelectTrigger
-                        id={`${idPrefix}-mode-select`}
+                        id={barcodeModeSelectId}
                         className="w-full grow"
                     >
                         <SelectValue />
@@ -153,7 +158,7 @@ export function BarcodeFields({
             ) : (
                 <>
                     <Row>
-                        <label htmlFor={`${idPrefix}-serial-format`}>
+                        <label htmlFor={barcodeSerialFormatSelectId}>
                             Format
                         </label>
                         <Select
@@ -164,7 +169,7 @@ export function BarcodeFields({
                             }}
                         >
                             <SelectTrigger
-                                id={`${idPrefix}-serial-format`}
+                                id={barcodeSerialFormatSelectId}
                                 className="w-full grow"
                             >
                                 <SelectValue />
@@ -234,7 +239,7 @@ export function BarcodeFields({
                 </p>
             ) : null}
             <Row>
-                <label htmlFor={`${idPrefix}-type-select`}>Type</label>
+                <label htmlFor={barcodeTypeSelectId}>Type</label>
                 <Select
                     value={barcode.type}
                     onValueChange={(value) => {
@@ -242,7 +247,7 @@ export function BarcodeFields({
                     }}
                 >
                     <SelectTrigger
-                        id={`${idPrefix}-type-select`}
+                        id={barcodeTypeSelectId}
                         className="w-full grow"
                     >
                         <SelectValue />
@@ -260,11 +265,9 @@ export function BarcodeFields({
             </Row>
             <Row className="justify-between flex-wrap">
                 <Row>
-                    <label htmlFor={`${idPrefix}-text-control`}>
-                        Show text
-                    </label>
+                    <label htmlFor={includeTextToggleId}>Show text</label>
                     <Button
-                        id={`${idPrefix}-text-control`}
+                        id={includeTextToggleId}
                         onClick={() =>
                             onChange({ includeText: !barcode.includeText })
                         }
@@ -273,11 +276,9 @@ export function BarcodeFields({
                     </Button>
                 </Row>
                 <Row>
-                    <label htmlFor={`${idPrefix}-text-color-selector`}>
-                        Text&nbsp;color
-                    </label>
+                    <label htmlFor={textColorPickerId}>Text&nbsp;color</label>
                     <ColorPickerPreset
-                        id={`${idPrefix}-text-color-selector`}
+                        id={textColorPickerId}
                         disabled={!barcode.includeText}
                         value={barcode.textColor}
                         onValueChange={(textColor) => onChange({ textColor })}
@@ -293,9 +294,9 @@ export function BarcodeFields({
                 step={1}
             />
             <Row>
-                <label htmlFor={`${idPrefix}-color-selector`}>Bars color</label>
+                <label htmlFor={barsColorPickerId}>Bars color</label>
                 <ColorPickerPreset
-                    id={`${idPrefix}-color-selector`}
+                    id={barsColorPickerId}
                     value={barcode.color}
                     onValueChange={(color) => onChange({ color })}
                 />

@@ -13,11 +13,9 @@ import { LabelPaddingsFields } from '@/components/Fields/LabelPaddingsFields';
 import { TextFields } from '@/components/Fields/TextFields';
 import { LabelCell, type LabelCellProps } from '@/components/LabelCell';
 import { Button } from '@/components/ui/button';
-import { Field, FieldContent } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { RadioGroup } from '@/components/ui/radio-group';
 import { getQueueItemPreviewContent } from '@/domain/queue';
-import { capitalize } from '@/lib/capitalize';
 import {
     usePaperSize,
     useQueueActions,
@@ -25,6 +23,7 @@ import {
     useQueueMode,
     useSheet,
 } from '@/store';
+import { LabelTypeRadio } from '@/components/LabelTypeRadio';
 
 export function QueueTab() {
     const mode = useQueueMode();
@@ -270,7 +269,6 @@ function QueueItemCard({
                 {editing ? (
                     <div className="flex flex-col gap-2">
                         <BorderFields
-                            idPrefix={item.id}
                             label={item.label}
                             onChange={(patch) =>
                                 actions.updateItemLabel(item.id, patch)
@@ -305,30 +303,17 @@ function QueueItemCard({
                         >
                             {(['text', 'image', 'barcode'] as const).map(
                                 (labelType) => (
-                                    <Field
-                                        className="flex-1"
-                                        orientation="horizontal"
+                                    <LabelTypeRadio
                                         key={labelType}
-                                    >
-                                        <RadioGroupItem
-                                            id={`${item.id}-type-${labelType}`}
-                                            value={labelType}
-                                        />
-                                        <FieldContent>
-                                            <label
-                                                htmlFor={`${item.id}-type-${labelType}`}
-                                            >
-                                                {capitalize(labelType)}
-                                            </label>
-                                        </FieldContent>
-                                    </Field>
+                                        labelType={labelType}
+                                        className="flex-1"
+                                    />
                                 ),
                             )}
                         </RadioGroup>
 
                         {item.content.type === 'text' ? (
                             <TextFields
-                                idPrefix={item.id}
                                 value={item.content.text}
                                 onChange={(patch) =>
                                     actions.updateItemText(item.id, patch)
@@ -336,7 +321,6 @@ function QueueItemCard({
                             />
                         ) : item.content.type === 'image' ? (
                             <ImageFields
-                                idPrefix={item.id}
                                 onChangeData={(data) =>
                                     actions.updateItemImage(item.id, { data })
                                 }
@@ -348,7 +332,6 @@ function QueueItemCard({
                             />
                         ) : (
                             <BarcodeFields
-                                idPrefix={item.id}
                                 value={item.content.barcode}
                                 onChange={(patch) =>
                                     actions.updateItemBarcode(item.id, patch)
