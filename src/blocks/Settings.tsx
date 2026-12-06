@@ -8,6 +8,7 @@ import { cn } from '@/lib/cn';
 import { ContentTab } from './ContentTab';
 import { QueueTab } from './QueueTab';
 import { SizingTab } from './SizingTab';
+import { Logo } from '@/components/Logo';
 
 const tabs = [
     { href: '/content', label: 'Content' },
@@ -54,7 +55,7 @@ export function SettingsContent({
         <div className="flex h-full min-h-0 flex-col gap-2">
             <div className="flex flex-col gap-2 p-2">
                 <div className="flex items-center gap-2">
-                    {/* Place Icon here */}
+                    <Logo className="size-6 shrink-0" />
                     <h1 className="font-semibold">label-printer</h1>
                     <div className="grow" />
                     <PrintButton />
