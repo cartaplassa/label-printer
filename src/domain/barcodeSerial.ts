@@ -1,5 +1,27 @@
 import { load as loadYaml } from 'js-yaml';
-import type { BarcodeConfig, BarcodeSerialFormat } from './config';
+import {
+    BARCODE_SERIAL_FORMATS,
+    BARCODE_SERIAL_INPUT,
+    type BarcodeConfig,
+    type BarcodeSerialFormat,
+} from './config';
+
+export const isBarcodeSerialFormat = (
+    value: unknown,
+): value is BarcodeSerialFormat =>
+    BARCODE_SERIAL_FORMATS.includes(value as BarcodeSerialFormat);
+
+export const detectFormatFromFileName = (
+    name: string,
+): BarcodeSerialFormat | undefined => {
+    const lower = name.toLowerCase();
+    for (const format of BARCODE_SERIAL_FORMATS) {
+        for (const extension of BARCODE_SERIAL_INPUT[format].extensions) {
+            if (lower.endsWith(extension)) return format;
+        }
+    }
+    return undefined;
+};
 
 export interface SerialParseResult {
     values: string[];

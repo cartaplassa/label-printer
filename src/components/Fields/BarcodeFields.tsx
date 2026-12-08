@@ -3,6 +3,7 @@ import { type ChangeEvent, useId, useMemo, useRef, useState } from 'react';
 import { ColorPickerPreset } from '@/components/ColorPickerPreset';
 import { ExpandableTextarea } from '@/components/ExpandableTextarea';
 import { NumberSetter } from '@/components/NumberSetter';
+import { Row } from '@/components/Row';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -19,40 +20,20 @@ import {
     generateBarcodeDataUrl,
     isBarcodeType,
 } from '@/domain/barcode';
-import { parseSerialInput } from '@/domain/barcodeSerial';
+import {
+    detectFormatFromFileName,
+    isBarcodeSerialFormat,
+    parseSerialInput,
+} from '@/domain/barcodeSerial';
 import {
     BARCODE_HEIGHT_MAX,
     BARCODE_MODES,
     BARCODE_SERIAL_FORMATS,
+    BARCODE_SERIAL_INPUT,
     type BarcodeConfig,
-    type BarcodeMode,
-    type BarcodeSerialFormat,
+    isBarcodeMode,
 } from '@/domain/config';
-import { Row } from '@/components/Row';
-
-const isBarcodeMode = (value: unknown): value is BarcodeMode =>
-    BARCODE_MODES.includes(value as BarcodeMode);
-const isBarcodeSerialFormat = (value: unknown): value is BarcodeSerialFormat =>
-    BARCODE_SERIAL_FORMATS.includes(value as BarcodeSerialFormat);
-
-const SERIAL_PLACEHOLDERS: Record<BarcodeSerialFormat, string> = {
-    auto: 'JSON: ["ABC-001", "ABC-002"]\nLines:\nABC-001\nABC-002\nYAML:\n- ABC-001\nCSV (header required):\nvalue\nABC-001',
-    json: '["ABC-001", "ABC-002", "ABC-003"]',
-    yaml: '- ABC-001\n- ABC-002\n- ABC-003',
-    csv: 'value\nABC-001\nABC-002\nABC-003',
-    lines: 'ABC-001\nABC-002\nABC-003',
-};
-
-const detectFormatFromFileName = (
-    name: string,
-): BarcodeSerialFormat | undefined => {
-    const lower = name.toLowerCase();
-    if (lower.endsWith('.json')) return 'json';
-    if (lower.endsWith('.csv')) return 'csv';
-    if (lower.endsWith('.yaml') || lower.endsWith('.yml')) return 'yaml';
-    if (lower.endsWith('.txt')) return 'lines';
-    return undefined;
-};
+import { capitalize } from '@/lib/capitalize';
 
 export interface BarcodeFieldsProps {
     value: BarcodeConfig;
@@ -137,12 +118,15 @@ export function BarcodeFields({
                         id={barcodeModeSelectId}
                         className="w-full grow"
                     >
-                        <SelectValue />
+                        <SelectValue>{capitalize(barcode.mode)}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                         <SelectGroup>
-                            <SelectItem value="repeat">Repeat</SelectItem>
-                            <SelectItem value="serial">Serial</SelectItem>
+                            {BARCODE_MODES.map((mode) => (
+                                <SelectItem key={mode} value={mode}>
+                                    {capitalize(mode)}
+                                </SelectItem>
+                            ))}
                         </SelectGroup>
                     </SelectContent>
                 </Select>
@@ -172,15 +156,21 @@ export function BarcodeFields({
                                 id={barcodeSerialFormatSelectId}
                                 className="w-full grow"
                             >
-                                <SelectValue />
+                                <SelectValue>
+                                    {
+                                        BARCODE_SERIAL_INPUT[
+                                            barcode.serialFormat
+                                        ].label
+                                    }
+                                </SelectValue>
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
-                                    <SelectItem value="auto">Auto</SelectItem>
-                                    <SelectItem value="lines">Lines</SelectItem>
-                                    <SelectItem value="csv">CSV</SelectItem>
-                                    <SelectItem value="json">JSON</SelectItem>
-                                    <SelectItem value="yaml">YAML</SelectItem>
+                                    {BARCODE_SERIAL_FORMATS.map((format) => (
+                                        <SelectItem value={format} key={format}>
+                                            {BARCODE_SERIAL_INPUT[format].label}
+                                        </SelectItem>
+                                    ))}
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
@@ -190,7 +180,10 @@ export function BarcodeFields({
                         onChange={(event) =>
                             onChange({ serialInput: event.target.value })
                         }
-                        placeholder={SERIAL_PLACEHOLDERS[barcode.serialFormat]}
+                        placeholder={
+                            BARCODE_SERIAL_INPUT[barcode.serialFormat]
+                                .placeholder
+                        }
                         maxHeight={160}
                     />
                     <Row className="justify-between">
@@ -250,7 +243,9 @@ export function BarcodeFields({
                         id={barcodeTypeSelectId}
                         className="w-full grow"
                     >
-                        <SelectValue />
+                        <SelectValue>
+                            {BARCODES[barcode.type].label}
+                        </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                         <SelectGroup>

@@ -22,7 +22,8 @@ type SameLength<A extends Row, B extends Row> = IsFixedTuple<A> extends true
         : false
     : false;
 
-// Widen primitive literals so, for example, "a" and "b" both fit string.
+// Widen primitive literals so, for example, "a" and "b" both fit string, and
+// recurse into arrays so nested cells like ["a"] and ["b"] both fit string[].
 type Widen<T> = true extends IsUnion<T>
     ? T
     : T extends string
@@ -35,7 +36,9 @@ type Widen<T> = true extends IsUnion<T>
             ? bigint
             : T extends symbol
               ? symbol
-              : T;
+              : T extends readonly (infer U)[]
+                ? readonly Widen<U>[]
+                : T;
 
 type WidenTuple<T extends Row> = {
     [I in keyof T]: Widen<T[I]>;

@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { getBarcodeValues, parseSerialInput } from './barcodeSerial';
+import {
+    detectFormatFromFileName,
+    getBarcodeValues,
+    parseSerialInput,
+} from './barcodeSerial';
 
 describe('parseSerialInput', () => {
     it('parses JSON arrays of primitives', () => {
@@ -46,6 +50,40 @@ describe('parseSerialInput', () => {
         expect(parseSerialInput('["A"]', 'auto').values).toEqual(['A']);
         expect(parseSerialInput('- A\n', 'auto').values).toEqual(['A']);
         expect(parseSerialInput('A\nB\n', 'auto').values).toEqual(['A', 'B']);
+    });
+});
+
+describe('detectFormatFromFileName', () => {
+    it('detects each supported extension', () => {
+        expect(detectFormatFromFileName('values.json')).toBe('json');
+        expect(detectFormatFromFileName('values.csv')).toBe('csv');
+        expect(detectFormatFromFileName('values.yaml')).toBe('yaml');
+        expect(detectFormatFromFileName('values.yml')).toBe('yaml');
+        expect(detectFormatFromFileName('values.txt')).toBe('lines');
+    });
+
+    it('ignores case', () => {
+        expect(detectFormatFromFileName('VALUES.JSON')).toBe('json');
+        expect(detectFormatFromFileName('Values.Yml')).toBe('yaml');
+        expect(detectFormatFromFileName('values.TxT')).toBe('lines');
+    });
+
+    it('matches only the final extension', () => {
+        expect(detectFormatFromFileName('export.data.json')).toBe('json');
+        expect(detectFormatFromFileName('dir/values.csv')).toBe('csv');
+        expect(detectFormatFromFileName('values.json.bak')).toBeUndefined();
+        expect(detectFormatFromFileName('values.json5')).toBeUndefined();
+    });
+
+    it('returns undefined for unknown or missing extensions', () => {
+        expect(detectFormatFromFileName('values.xml')).toBeUndefined();
+        expect(detectFormatFromFileName('values')).toBeUndefined();
+        expect(detectFormatFromFileName('')).toBeUndefined();
+    });
+
+    it('does not match extensions that only appear within the name', () => {
+        expect(detectFormatFromFileName('csv-values')).toBeUndefined();
+        expect(detectFormatFromFileName('my-json')).toBeUndefined();
     });
 });
 
