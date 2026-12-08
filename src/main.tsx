@@ -8,7 +8,15 @@ import App from './App.tsx';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-createRoot(document.getElementById('root')!).render(
+const rootElement = document.getElementById('root');
+
+if (!rootElement) {
+    throw new Error(
+        'Failed to find the root element. Ensure <div id="root"></div> exists in index.html.',
+    );
+}
+
+createRoot(rootElement).render(
     <StrictMode>
         <ThemeProvider defaultTheme="dark" storageKey="label-printer-ui-theme">
             <RegistryProvider>

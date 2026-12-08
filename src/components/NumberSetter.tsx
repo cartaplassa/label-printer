@@ -1,4 +1,4 @@
-import { type ComponentPropsWithoutRef } from 'react';
+import type { ComponentPropsWithoutRef } from 'react';
 import { cn } from '@/lib/cn';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';

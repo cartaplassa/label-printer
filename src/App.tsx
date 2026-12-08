@@ -3,14 +3,14 @@ import { cn } from '@/lib/cn';
 import Page from './blocks/Page';
 import {
     DesktopSettingsWrapper,
-    SETTINGS_DEFAULT_WIDTH,
+    SIDEBAR_DEFAULT_WIDTH,
 } from './blocks/DesktopSettingsWrapper';
 import { MobileSettingsWrapper } from './blocks/MobileSettingsWrapper';
 
 function App() {
     const [isMobileSettingsOpen, setIsMobileSettingsOpen] = useState(false);
     const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(false);
-    const [sidebarWidth, setSidebarWidth] = useState(SETTINGS_DEFAULT_WIDTH);
+    const [sidebarWidth, setSidebarWidth] = useState(SIDEBAR_DEFAULT_WIDTH);
 
     return (
         <div

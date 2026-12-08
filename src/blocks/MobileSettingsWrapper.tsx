@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
 import { SettingsContent } from './Settings';
 
-const MOBILE_PEEK_HEIGHT = 44;
-const MOBILE_DRAG_THRESHOLD = 0.2;
+const MOBILE_HANDLE_HEIGHT = 44;
+const MOBILE_PEEK_HEIGHT = 200;
+const MOBILE_DRAG_THRESHOLD = 0.15;
 
 interface MobileSettingsWrapperProps {
     open: boolean;
@@ -27,10 +28,10 @@ export function MobileSettingsWrapper({
         typeof window !== 'undefined' ? window.innerHeight : 800;
 
     const closedTranslate = () =>
-        Math.max(0, getViewportHeight() - MOBILE_PEEK_HEIGHT);
+        Math.max(0, getViewportHeight() - MOBILE_HANDLE_HEIGHT);
     const currentTranslate = () => {
         if (dragTranslate !== null) return dragTranslate;
-        return open ? 0 : closedTranslate();
+        return open ? MOBILE_PEEK_HEIGHT : closedTranslate();
     };
 
     useEffect(() => {
@@ -57,6 +58,8 @@ export function MobileSettingsWrapper({
             document.body.style.userSelect = '';
         };
     }, []);
+
+    const toggleOpen = () => (open ? onClose() : onOpen());
 
     const beginDrag = (clientY: number) => {
         startRef.current = {
@@ -123,11 +126,25 @@ export function MobileSettingsWrapper({
         endDrag();
     };
 
+    const onKeyDown: React.KeyboardEventHandler<HTMLDivElement> = (e) => {
+        switch (e.key) {
+            case 'ArrowUp':
+                onOpen();
+                return;
+            case 'ArrowDown':
+                onClose();
+                return;
+            case ' ':
+                toggleOpen();
+                return;
+        }
+    };
+
     const translate = currentTranslate();
     const closed = closedTranslate();
     const isVisiblyOpen = translate < closed - 1;
     const backdropOpacity =
-        closed > 0 ? Math.max(0, Math.min(1, 1 - translate / closed)) * 0.5 : 0;
+        closed > 0 ? Math.max(0, Math.min(1, 1 - translate / closed)) * 0.2 : 0;
 
     return (
         <div className="md:hidden">
@@ -153,12 +170,22 @@ export function MobileSettingsWrapper({
                 style={{ transform: `translateY(${translate}px)` }}
             >
                 <div
-                    className="flex h-11 shrink-0 cursor-grab touch-none items-center justify-center active:cursor-grabbing"
+                    className={cn(
+                        'flex h-11 shrink-0 cursor-grab touch-none items-center justify-center active:cursor-grabbing',
+                        '[:hover,:focus]:bg-stone-100 dark:[:hover,:focus]:bg-stone-800',
+                    )}
+                    // biome-ignore lint/a11y/useSemanticElements: styled modal handle
+                    role="separator"
+                    aria-label="Toggle settings modal"
+                    tabIndex={0}
+                    aria-valuenow={Number(open)}
+                    aria-valuemin={0}
+                    aria-valuemax={1}
                     onPointerDown={onHandlePointerDown}
                     onPointerMove={onHandlePointerMove}
                     onPointerUp={onHandlePointerUp}
                     onPointerCancel={onHandlePointerUp}
-                    aria-label="Drag settings panel"
+                    onKeyDown={onKeyDown}
                 >
                     <div className="h-1.5 w-12 rounded-full bg-stone-300 dark:bg-stone-600" />
                 </div>

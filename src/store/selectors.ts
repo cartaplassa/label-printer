@@ -1,11 +1,11 @@
 import { useAtomValue } from '@effect/atom-react';
 import { useMemo } from 'react';
-import {
-    type BarcodeConfig,
-    type ImageConfig,
-    type LabelConfig,
-    type SheetConfig,
-    type TextConfig,
+import type {
+    BarcodeConfig,
+    ImageConfig,
+    LabelConfig,
+    SheetConfig,
+    TextConfig,
 } from '@/domain/config';
 import { computeGridLayout, type GridLayout } from '@/domain/layout';
 import { getPaperSize, type PaperSize } from '@/domain/paper';
