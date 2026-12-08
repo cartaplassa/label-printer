@@ -31,7 +31,7 @@ describe('queue', () => {
         config.label.type = 'barcode';
         config.barcode.mode = 'serial';
         config.barcode.serialFormat = 'lines';
-        config.barcode.serialInput = 'A\nB';
+        config.barcode.serialInput = 'A\nB\nC';
         const item = createQueueItem(config, 2);
         const preview = getQueueItemPreviewContent(item);
         expect(preview.content.type).toBe('barcode');
@@ -39,7 +39,6 @@ describe('queue', () => {
             expect(preview.content.barcode.data).toBe('A');
             expect(preview.content.barcode.mode).toBe('repeat');
         }
-        expect(preview.hint).toContain('2 values');
-        expect(preview.hint).toContain('4 labels');
+        expect(preview.hint).toBe('3 × 2 = 6 labels');
     });
 });
