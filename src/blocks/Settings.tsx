@@ -52,7 +52,7 @@ export function SettingsContent({
     headerAction?: ReactNode;
 }) {
     return (
-        <div className="flex h-full min-h-0 flex-col gap-2">
+        <div className="flex min-h-0 flex-1 flex-col gap-2">
             <div className="flex flex-col gap-2 p-2">
                 <div className="flex items-center gap-2">
                     <Logo className="size-6 shrink-0" />

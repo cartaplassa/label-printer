@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
 import { SettingsContent } from './Settings';
 
@@ -18,21 +18,30 @@ export function MobileSettingsWrapper({
     onClose,
 }: MobileSettingsWrapperProps) {
     const [dragTranslate, setDragTranslate] = useState<number | null>(null);
+    const [panelHeight, setPanelHeight] = useState(0);
+    const panelRef = useRef<HTMLDivElement>(null);
     const startRef = useRef<{
         y: number;
         translate: number;
         startedOpen: boolean;
     } | null>(null);
 
-    const getViewportHeight = () =>
-        typeof window !== 'undefined' ? window.innerHeight : 800;
-
     const closedTranslate = () =>
-        Math.max(0, getViewportHeight() - MOBILE_HANDLE_HEIGHT);
+        Math.max(0, panelHeight - MOBILE_HANDLE_HEIGHT);
     const currentTranslate = () => {
         if (dragTranslate !== null) return dragTranslate;
-        return open ? MOBILE_PEEK_HEIGHT : closedTranslate();
+        return open ? 0 : closedTranslate();
     };
+
+    useLayoutEffect(() => {
+        const panel = panelRef.current;
+        if (!panel) return;
+        const updateHeight = () => setPanelHeight(panel.offsetHeight);
+        updateHeight();
+        const observer = new ResizeObserver(updateHeight);
+        observer.observe(panel);
+        return () => observer.disconnect();
+    }, []);
 
     useEffect(() => {
         if (!open) return;
@@ -143,31 +152,36 @@ export function MobileSettingsWrapper({
     const translate = currentTranslate();
     const closed = closedTranslate();
     const isVisiblyOpen = translate < closed - 1;
-    const backdropOpacity =
-        closed > 0 ? Math.max(0, Math.min(1, 1 - translate / closed)) * 0.2 : 0;
+
+    // Test if UX gets better
+    const backdropOpacity = 0;
+    // closed > 0 ? Math.max(0, Math.min(1, 1 - translate / closed)) * 0.2 : 0;
 
     return (
         <div className="md:hidden">
             {isVisiblyOpen ? (
-                <button
-                    type="button"
-                    aria-label="Close settings"
-                    className="fixed inset-0 z-40 bg-black transition-opacity"
+                <div
+                    aria-hidden="true"
+                    className="fixed inset-0 z-40 bg-black transition-opacity pointer-events-none"
                     style={{ opacity: backdropOpacity }}
-                    onClick={onClose}
                 />
             ) : null}
             <div
+                ref={panelRef}
                 role="dialog"
                 aria-modal={open}
                 aria-label="Settings"
                 className={cn(
-                    'fixed inset-x-0 top-0 z-50 flex h-dvh flex-col',
+                    'fixed inset-x-0 bottom-0 z-50 flex flex-col',
                     'border-t border-stone-500 bg-background',
                     dragTranslate === null &&
+                        panelHeight > 0 &&
                         'transition-transform duration-200 ease-out',
                 )}
-                style={{ transform: `translateY(${translate}px)` }}
+                style={{
+                    transform: `translateY(${translate}px)`,
+                    maxHeight: `calc(100dvh - ${MOBILE_PEEK_HEIGHT}px)`,
+                }}
             >
                 <div
                     className={cn(
@@ -189,7 +203,7 @@ export function MobileSettingsWrapper({
                 >
                     <div className="h-1.5 w-12 rounded-full bg-stone-300 dark:bg-stone-600" />
                 </div>
-                <div className="min-h-0 flex-1 overflow-hidden pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+                <div className="flex min-h-0 flex-1 flex-col overflow-hidden pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
                     <SettingsContent />
                 </div>
             </div>
