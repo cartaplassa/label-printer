@@ -1,21 +1,18 @@
 import { Predicate, Schema, SchemaGetter } from 'effect';
 import { withFallback } from '@/lib/schema';
+import { SheetShape } from './fields';
 import {
     type Config,
     createDefaultSheetConfig,
     type SheetConfig,
 } from './model';
 import { normalizeConfig } from './schema';
-import { SheetShape } from './shapes';
 
 export function getPreset(config: Pick<Config, 'sheet'>): SheetConfig {
     return config.sheet;
 }
 
-export function applyPreset(
-    config: Config,
-    sheet: SheetConfig,
-): Config {
+export function applyPreset(config: Config, sheet: SheetConfig): Config {
     return normalizeConfig({
         ...config,
         sheet,

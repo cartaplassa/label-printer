@@ -1,3 +1,4 @@
+import type { NonEmptyArray } from 'effect/Array';
 import { mapOfStructs } from '@/lib/mapOfStructs';
 
 // biome-ignore format: keep table alignment
@@ -17,7 +18,9 @@ export const PAPER_FORMATS = mapOfStructs(
 
 export type PaperFormat = keyof typeof PAPER_FORMATS;
 export type Unit = (typeof PAPER_FORMATS)[PaperFormat]['unit'];
-export const PAPER_FORMAT_KEYS = Object.keys(PAPER_FORMATS) as PaperFormat[];
+export const PAPER_FORMAT_KEYS = Object.keys(
+    PAPER_FORMATS,
+) as NonEmptyArray<PaperFormat>;
 
 export const sideToDimension = {
     top: 'height',

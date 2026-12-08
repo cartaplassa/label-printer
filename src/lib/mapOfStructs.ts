@@ -1,4 +1,4 @@
-type Row = readonly unknown[];
+export type Row = readonly unknown[];
 
 type IsUnion<T, Whole = T> = T extends Whole
     ? [Whole] extends [T]
@@ -88,24 +88,21 @@ type RowFields<H extends readonly [string, ...string[]], R extends Row> = {
         keyof R];
 };
 
-type MapOfStructs<
+export type MapOfStructs<
     H extends readonly [string, ...string[]],
     Rows extends readonly Row[],
 > = {
     [R in Rows[number] as RowKey<R>]: RowFields<H, R>;
 };
 
-export function mapOfStructs<
+/**
+ * Builds a keyed map of structs without checking the columns against the first
+ * row. This is the unvalidated base used by the specialized builders below.
+ */
+export function mapOfRows<
     const H extends readonly [string, ...string[]],
-    const First extends readonly [string, ...unknown[]],
-    const Rest extends readonly Row[],
->(
-    headers: H,
-    first: First & (SameLength<H, First> extends true ? unknown : never),
-    ...rest: Rest &
-        (RowsFit<H, WidenTuple<First>, Rest> extends true ? unknown : never)
-): MapOfStructs<H, readonly [First, ...Rest]> {
-    const rows: readonly Row[] = [first, ...rest];
+    const Rows extends readonly Row[],
+>(headers: H, rows: Rows): MapOfStructs<H, Rows> {
     const entries: [string, unknown][] = [];
 
     for (const row of rows) {
@@ -133,8 +130,18 @@ export function mapOfStructs<
     }
 
     // TS can't prove the relationship between the dynamic indices and TableResult.
-    return Object.fromEntries(entries) as MapOfStructs<
-        H,
-        readonly [First, ...Rest]
-    >;
+    return Object.fromEntries(entries) as MapOfStructs<H, Rows>;
+}
+
+export function mapOfStructs<
+    const H extends readonly [string, ...string[]],
+    const First extends readonly [string, ...unknown[]],
+    const Rest extends readonly Row[],
+>(
+    headers: H,
+    first: First & (SameLength<H, First> extends true ? unknown : never),
+    ...rest: Rest &
+        (RowsFit<H, WidenTuple<First>, Rest> extends true ? unknown : never)
+): MapOfStructs<H, readonly [First, ...Rest]> {
+    return mapOfRows(headers, [first, ...rest]);
 }

@@ -7,6 +7,7 @@ import {
     qrcode,
     upca,
 } from '@bwip-js/browser';
+import type { NonEmptyArray } from 'effect/Array';
 import { mapOfStructs } from '@/lib/mapOfStructs';
 import type { BarcodeConfig } from './config';
 
@@ -23,7 +24,9 @@ export const BARCODES = mapOfStructs(
 );
 
 export type BarcodeType = keyof typeof BARCODES;
-export const BARCODE_TYPES = Object.keys(BARCODES) as BarcodeType[];
+export const BARCODE_TYPES = Object.keys(
+    BARCODES,
+) as NonEmptyArray<BarcodeType>;
 export const isBarcodeType = (value: unknown): value is BarcodeType =>
     BARCODE_TYPES.includes(value as BarcodeType);
 
