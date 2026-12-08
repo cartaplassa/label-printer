@@ -50,6 +50,9 @@ importers:
       effect:
         specifier: ^4.1.5
         version: 4.1.5
+      effect-units:
+        specifier: ^1.0.1
+        version: 1.0.1(effect@4.1.5)
       immer:
         specifier: ^10.2.0
         version: 10.2.0
@@ -2185,6 +2188,12 @@ packages:
   dunder-proto@1.0.1:
     resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
     engines: {node: '>= 0.4'}
+
+  effect-units@1.0.1:
+    resolution: {integrity: sha512-qYU+dlplCkNkHSHcNUsvxUpSaaJQj0iEt6wTEXxwNL4oylvC6RJn/mTrv5XiBS8e1uDrNsynMa5ftaSpKqjGvQ==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      effect: ^4.0.0
 
   effect@4.1.5:
     resolution: {integrity: sha512-xyR20KhQI0vg2gD8ILUSQRTTESEYJ0JKdP+QD8J37xbwPTqXRxFM/l0+vUVD9fuSvoYruoTqyt33C4FZv1s4TQ==}
@@ -6014,6 +6023,10 @@ snapshots:
       call-bind-apply-helpers: 1.0.2
       es-errors: 1.3.0
       gopd: 1.2.0
+
+  effect-units@1.0.1(effect@4.1.5):
+    dependencies:
+      effect: 4.1.5
 
   effect@4.1.5: {}
 

@@ -1,4 +1,3 @@
-import { Optic } from 'effect';
 import { mapOfStructs } from '@/lib/mapOfStructs';
 
 // biome-ignore format: keep table alignment
@@ -51,21 +50,6 @@ export function getPaperSize(
         ? { width: height, height: width, unit }
         : { width, height, unit };
 }
-
-const CM_PER_INCH = 2.54;
-const centimeters = Optic.makeIso<number, number>(
-    (i) => i / CM_PER_INCH,
-    (m) => m * CM_PER_INCH,
-);
-
-export function convertLength(value: number, from: Unit, to: Unit): number {
-    if (from === to) return value;
-
-    return from === 'cm' ? centimeters.get(value) : centimeters.set(value);
-}
-
-export const roundLength = (value: number): number =>
-    Math.round(value * 1000) / 1000;
 
 export const formatLength = (value: number, unit: Unit): string =>
     `${value}${unit}`;

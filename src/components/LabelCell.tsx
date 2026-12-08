@@ -1,34 +1,19 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { generateBarcodeDataUrl } from '@/domain/barcode';
 import { FONTS, type LabelConfig } from '@/domain/config';
+import type { Unit } from '@/domain/paper';
 import type { QueueContent } from '@/domain/queue';
+import { convertLength } from '@/lib/length';
 
 export interface LabelCellProps {
     label: LabelConfig;
     content: QueueContent;
-    unit: string;
+    unit: Unit;
     width: number;
     height: number;
     /** When true, renders only the inner content (no outer frame/padding box). */
     frameless?: boolean;
 }
-
-const toPx = (value: number, unit: string): number => {
-    switch (unit) {
-        case 'mm':
-            return value * (96 / 25.4);
-        case 'cm':
-            return value * (96 / 2.54);
-        case 'in':
-            return value * 96;
-        case 'pt':
-            return value * (96 / 72);
-        case 'px':
-            return value;
-        default:
-            return value;
-    }
-};
 
 export function LabelCell({
     label,
@@ -67,8 +52,8 @@ function ScaledLabelFrame({
     const outerRef = useRef<HTMLDivElement>(null);
     const [scale, setScale] = useState(1);
 
-    const canonicalW = toPx(width, unit);
-    const canonicalH = toPx(height, unit);
+    const canonicalW = convertLength(width, unit, 'px');
+    const canonicalH = convertLength(height, unit, 'px');
     const safeW = width > 0 ? width : 1;
     const safeH = height > 0 ? height : 1;
 

@@ -1,11 +1,10 @@
-import { Predicate } from 'effect';
+import { Option, Predicate } from 'effect';
 import exampleImage from '@/assets/exampleImage';
+import { convertLength, roundLength } from '@/lib/length';
 import { mapOfStructs } from '@/lib/mapOfStructs';
 import type { BarcodeType } from '../barcode';
 import {
-    convertLength,
     type PaperFormat,
-    roundLength,
     type Side,
     type Sides,
     sideToDimension,
@@ -113,7 +112,6 @@ export interface Config {
     label: LabelConfig;
     sheet: SheetConfig;
 }
-
 
 type PartialNullable<T> = {
     [P in keyof T]?: T[P] | null | undefined;
@@ -274,8 +272,13 @@ export function convertConfigUnits(
 ): Config {
     if (from === to) return config;
 
+    // None (NaN/±Infinity) passes through; normalizeConfig's finiteNumber
+    // schema replaces non-finite values with field defaults.
     const convert = (value: number) =>
-        roundLength(convertLength(value, from, to));
+        Option.getOrElse(
+            roundLength(convertLength(value, from, to)),
+            () => value,
+        );
 
     return {
         ...config,

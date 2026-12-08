@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-    convertLength,
     formatLength,
     formatSides,
     getPaperSize,
     isPaperFormat,
-    roundLength,
     type Sides,
 } from './paper';
 
@@ -39,19 +37,7 @@ describe('getPaperSize', () => {
     });
 });
 
-describe('length helpers', () => {
-    it('Converts centimeters and inches', () => {
-        expect(convertLength(1, 'in', 'cm')).toBeCloseTo(2.54);
-        expect(convertLength(2.54, 'cm', 'in')).toBeCloseTo(1);
-        expect(convertLength(7, 'cm', 'cm')).toBe(7);
-        expect(convertLength(7, 'in', 'in')).toBe(7);
-    });
-
-    it('Rounds to three decimals', () => {
-        expect(roundLength(1.23456)).toBe(1.235);
-        expect(roundLength(1.2344)).toBe(1.234);
-    });
-
+describe('format helpers', () => {
     it('Formats lengths and all sides', () => {
         expect(formatLength(2.5, 'cm')).toBe('2.5cm');
         expect(formatSides(paddings, 'cm')).toBe('1cm 2cm 3cm 4cm');
