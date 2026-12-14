@@ -2,7 +2,7 @@ import { RegistryProvider } from '@effect/atom-react';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Router } from 'wouter';
-import { ThemeProvider } from './components/ThemeProvider.tsx';
+import { ThemeProvider } from './components/theme-provider.tsx';
 import './index.css';
 import App from './App.tsx';
 

@@ -10,7 +10,7 @@ import {
     upca,
 } from '@bwip-js/browser';
 import type { NonEmptyArray } from 'effect/Array';
-import { mapOfStructs } from '@/lib/mapOfStructs';
+import { mapOfStructs } from '@/lib/map-of-structs';
 import type { BarcodeConfig } from './config';
 
 // biome-ignore format: keep table alignment

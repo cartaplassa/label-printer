@@ -1,5 +1,5 @@
+import { TextFields } from '@/components/fields/text-fields';
 import { useConfigActions, useText } from '@/store';
-import { TextFields } from '@/components/Fields/TextFields';
 
 export function TextContent() {
     const text = useText();

@@ -1,8 +1,8 @@
 import { Moon, Sun } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { useTheme } from './ThemeProvider';
 import type { ComponentPropsWithoutRef } from 'react';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
+import { useTheme } from './theme-provider';
 
 interface ThemeToggleProps extends ComponentPropsWithoutRef<typeof Button> {}
 

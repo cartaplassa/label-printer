@@ -1,9 +1,9 @@
 import { ClipboardPaste, Pencil, PencilOff, Upload } from 'lucide-react';
 import { type ChangeEvent, useId, useMemo, useRef, useState } from 'react';
-import { ColorPickerPreset } from '@/components/ColorPickerPreset';
-import { ExpandableTextarea } from '@/components/ExpandableTextarea';
-import { NumberSetter } from '@/components/NumberSetter';
-import { Row } from '@/components/Row';
+import { ColorPickerPreset } from '@/components/color-picker-preset';
+import { ExpandableTextarea } from '@/components/expandable-textarea';
+import { NumberSetter } from '@/components/number-setter';
+import { Row } from '@/components/row';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -24,7 +24,7 @@ import {
     detectFormatFromFileName,
     isBarcodeSerialFormat,
     parseSerialInput,
-} from '@/domain/barcodeSerial';
+} from '@/domain/barcode-serial';
 import {
     BARCODE_HEIGHT_MAX,
     BARCODE_MODES,

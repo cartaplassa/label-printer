@@ -9,14 +9,10 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import {
-    PresetsSchema,
-    usePresets,
-    usePresetActions,
-} from '@/store';
-import { CustomAccordionItem } from './CustomAccordionItem';
-import { PresetForm } from './PresetForm';
-import { PresetRow } from './PresetRow';
+import { PresetsSchema, usePresetActions, usePresets } from '@/store';
+import { CustomAccordionItem } from './custom-accordion-item';
+import { PresetForm } from './preset-form';
+import { PresetRow } from './preset-row';
 
 export function PresetItem() {
     const presets = usePresets();

@@ -1,5 +1,5 @@
-import FilePickerTrigger from '@/components/FilePickerTrigger';
 import { useId } from 'react';
+import FilePickerTrigger from '@/components/file-picker-trigger';
 
 export interface ImageFieldsProps {
     onChangeData: (data: string) => void;

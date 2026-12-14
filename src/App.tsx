@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { cn } from '@/lib/cn';
-import Page from './blocks/Page';
 import {
     DesktopSettingsWrapper,
     SIDEBAR_DEFAULT_WIDTH,
-} from './blocks/DesktopSettingsWrapper';
-import { MobileSettingsWrapper } from './blocks/MobileSettingsWrapper';
+} from './blocks/desktop-settings-wrapper';
+import { MobileSettingsWrapper } from './blocks/mobile-settings-wrapper';
+import Page from './blocks/page';
 
 function App() {
     const [isMobileSettingsOpen, setIsMobileSettingsOpen] = useState(false);

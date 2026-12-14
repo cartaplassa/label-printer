@@ -16,7 +16,7 @@ import {
     ColorPickerView,
 } from '@/components/ui/ColorPicker';
 import { cn } from '@/lib/cn';
-import { ColorPickerRGBAInput } from './ColorPickerRGBAInput';
+import { ColorPickerRGBAInput } from './color-picker-rgba-input';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 

@@ -1,5 +1,5 @@
+import { LabelPaddingsFields } from '@/components/fields/label-paddings-fields';
 import { useConfigActions, useLabel, usePaperSize, useSheet } from '@/store';
-import { LabelPaddingsFields } from '@/components/Fields/LabelPaddingsFields';
 
 export function LabelPaddingsContent() {
     const label = useLabel();

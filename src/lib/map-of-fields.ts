@@ -1,5 +1,5 @@
 import type { Schema } from 'effect';
-import { type MapOfStructs, mapOfRows, type Row } from './mapOfStructs';
+import { type MapOfStructs, mapOfRows, type Row } from './map-of-structs';
 
 export type Validator = Schema.Codec<unknown, unknown, never, unknown>;
 

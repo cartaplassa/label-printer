@@ -1,8 +1,6 @@
 {
-      "include": [
-        "**/src/**/*"
-    ],
-  "compilerOptions": {
+    "include": ["**/src/**/*", "src/components/number-setter.tsx"],
+    "compilerOptions": {
         "lib": ["DOM", "DOM.Iterable", "ES2022"],
         "types": ["node", "vite/client", "vite-plugin-pwa/react"],
         "target": "ES2022",
@@ -27,5 +25,5 @@
         "noUnusedParameters": true,
         "noFallthroughCasesInSwitch": true,
         "noUncheckedSideEffectImports": true
-  }
+    }
 }

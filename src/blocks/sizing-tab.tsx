@@ -1,8 +1,8 @@
-import { LabelSizeItem } from '@/components/Sizing/LabelSizeItem';
-import { PaperControls } from '@/components/Sizing/PaperControls';
-import { PresetItem } from '@/components/Sizing/PresetItem';
-import { SheetGapItem } from '@/components/Sizing/SheetGapItem';
-import { SheetPaddingsItem } from '@/components/Sizing/SheetPaddingsItem';
+import { LabelSizeItem } from '@/components/sizing/label-sizing-item';
+import { PaperControls } from '@/components/sizing/paper-controls';
+import { PresetItem } from '@/components/sizing/preset-item';
+import { SheetGapItem } from '@/components/sizing/sheet-gap-item';
+import { SheetPaddingsItem } from '@/components/sizing/sheet-paddings-item';
 import { Accordion } from '@/components/ui/accordion';
 
 export function SizingTab() {

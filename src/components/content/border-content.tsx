@@ -1,5 +1,5 @@
+import { BorderFields } from '@/components/fields/border-fields';
 import { useConfigActions, useLabel } from '@/store';
-import { BorderFields } from '@/components/Fields/BorderFields';
 
 export function BorderContent() {
     const label = useLabel();

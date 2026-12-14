@@ -1,5 +1,5 @@
 import type { NonEmptyArray } from 'effect/Array';
-import { mapOfStructs } from '@/lib/mapOfStructs';
+import { mapOfStructs } from '@/lib/map-of-structs';
 
 // biome-ignore format: keep table alignment
 export const PAPER_FORMATS = mapOfStructs(

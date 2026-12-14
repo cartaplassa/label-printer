@@ -5,19 +5,19 @@ import { useMemo } from 'react';
 import {
     type BarcodeConfig,
     type Config,
+    createDefaultConfig,
     type ImageConfig,
     type LabelConfig,
-    type TextConfig,
-    createDefaultConfig,
     normalizeConfig,
+    type TextConfig,
 } from '@/domain/config';
 import {
     clampAmount,
-    type QueueItem,
     createQueueItem,
+    type QueueItem,
     withItemType,
 } from '@/domain/queue';
-import { createMigratedStorage } from '@/lib/migratedStorage';
+import { createMigratedStorage } from '@/lib/migrated-storage';
 
 export type QueueMode = 'regular' | 'queue';
 
@@ -73,13 +73,19 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function normalizeQueueItem(value: unknown): QueueItem | null {
     if (!isRecord(value) || typeof value.id !== 'string') return null;
 
-    const amount = clampAmount(typeof value.amount === 'number' ? value.amount : 1);
+    const amount = clampAmount(
+        typeof value.amount === 'number' ? value.amount : 1,
+    );
     const rawLabel = isRecord(value.label) ? value.label : {};
     const rawContent = isRecord(value.content) ? value.content : {};
     const type =
-        rawContent.type === 'text' || rawContent.type === 'image' || rawContent.type === 'barcode'
+        rawContent.type === 'text' ||
+        rawContent.type === 'image' ||
+        rawContent.type === 'barcode'
             ? rawContent.type
-            : rawLabel.type === 'text' || rawLabel.type === 'image' || rawLabel.type === 'barcode'
+            : rawLabel.type === 'text' ||
+                rawLabel.type === 'image' ||
+                rawLabel.type === 'barcode'
               ? rawLabel.type
               : 'image';
 
@@ -87,8 +93,14 @@ function normalizeQueueItem(value: unknown): QueueItem | null {
     const normalized = normalizeConfig({
         ...base,
         label: { ...base.label, ...rawLabel, type },
-        text: type === 'text' && isRecord(rawContent.text) ? { ...base.text, ...rawContent.text } : base.text,
-        image: type === 'image' && isRecord(rawContent.image) ? { ...base.image, ...rawContent.image } : base.image,
+        text:
+            type === 'text' && isRecord(rawContent.text)
+                ? { ...base.text, ...rawContent.text }
+                : base.text,
+        image:
+            type === 'image' && isRecord(rawContent.image)
+                ? { ...base.image, ...rawContent.image }
+                : base.image,
         barcode:
             type === 'barcode' && isRecord(rawContent.barcode)
                 ? { ...base.barcode, ...rawContent.barcode }
@@ -127,25 +139,43 @@ const storage = createMigratedStorage<QueueState>({
     migrations: {},
 });
 
-function updateItem(items: QueueItem[], id: string, fn: (item: QueueItem) => QueueItem): QueueItem[] {
+function updateItem(
+    items: QueueItem[],
+    id: string,
+    fn: (item: QueueItem) => QueueItem,
+): QueueItem[] {
     return items.map((item) => (item.id === id ? fn(item) : item));
 }
 
-export function applyQueueAction(state: QueueState, action: QueueAction): QueueState {
+export function applyQueueAction(
+    state: QueueState,
+    action: QueueAction,
+): QueueState {
     switch (action._tag) {
         case 'setQueueMode':
             return { ...state, mode: action.mode };
         case 'addFromConfig':
             return {
                 ...state,
-                items: [...state.items, createQueueItem(normalizeConfig(action.config), action.amount)],
+                items: [
+                    ...state.items,
+                    createQueueItem(
+                        normalizeConfig(action.config),
+                        action.amount,
+                    ),
+                ],
             };
         case 'removeItem':
-            return { ...state, items: state.items.filter((item) => item.id !== action.id) };
+            return {
+                ...state,
+                items: state.items.filter((item) => item.id !== action.id),
+            };
         case 'moveItem': {
             if (action.id === action.overId) return state;
             const from = state.items.findIndex((item) => item.id === action.id);
-            const to = state.items.findIndex((item) => item.id === action.overId);
+            const to = state.items.findIndex(
+                (item) => item.id === action.overId,
+            );
             if (from < 0 || to < 0) return state;
             const items = [...state.items];
             const [moved] = items.splice(from, 1);
@@ -155,7 +185,10 @@ export function applyQueueAction(state: QueueState, action: QueueAction): QueueS
         case 'updateItemAmount':
             return {
                 ...state,
-                items: updateItem(state.items, action.id, (item) => ({ ...item, amount: clampAmount(action.amount) })),
+                items: updateItem(state.items, action.id, (item) => ({
+                    ...item,
+                    amount: clampAmount(action.amount),
+                })),
             };
         case 'updateItemLabel':
             return {
@@ -163,12 +196,28 @@ export function applyQueueAction(state: QueueState, action: QueueAction): QueueS
                 items: updateItem(state.items, action.id, (item) => {
                     const next = normalizeConfig({
                         ...createDefaultConfig(),
-                        label: { ...item.label, ...action.patch, type: item.content.type },
-                        text: item.content.type === 'text' ? item.content.text : createDefaultConfig().text,
-                        image: item.content.type === 'image' ? item.content.image : createDefaultConfig().image,
-                        barcode: item.content.type === 'barcode' ? item.content.barcode : createDefaultConfig().barcode,
+                        label: {
+                            ...item.label,
+                            ...action.patch,
+                            type: item.content.type,
+                        },
+                        text:
+                            item.content.type === 'text'
+                                ? item.content.text
+                                : createDefaultConfig().text,
+                        image:
+                            item.content.type === 'image'
+                                ? item.content.image
+                                : createDefaultConfig().image,
+                        barcode:
+                            item.content.type === 'barcode'
+                                ? item.content.barcode
+                                : createDefaultConfig().barcode,
                     });
-                    return { ...item, label: { ...next.label, type: item.content.type } };
+                    return {
+                        ...item,
+                        label: { ...next.label, type: item.content.type },
+                    };
                 }),
             };
         case 'setItemLabelPadding':
@@ -179,20 +228,37 @@ export function applyQueueAction(state: QueueState, action: QueueAction): QueueS
                         ...createDefaultConfig(),
                         label: {
                             ...item.label,
-                            paddings: { ...item.label.paddings, [action.side]: action.value },
+                            paddings: {
+                                ...item.label.paddings,
+                                [action.side]: action.value,
+                            },
                             type: item.content.type,
                         },
-                        text: item.content.type === 'text' ? item.content.text : createDefaultConfig().text,
-                        image: item.content.type === 'image' ? item.content.image : createDefaultConfig().image,
-                        barcode: item.content.type === 'barcode' ? item.content.barcode : createDefaultConfig().barcode,
+                        text:
+                            item.content.type === 'text'
+                                ? item.content.text
+                                : createDefaultConfig().text,
+                        image:
+                            item.content.type === 'image'
+                                ? item.content.image
+                                : createDefaultConfig().image,
+                        barcode:
+                            item.content.type === 'barcode'
+                                ? item.content.barcode
+                                : createDefaultConfig().barcode,
                     });
-                    return { ...item, label: { ...next.label, type: item.content.type } };
+                    return {
+                        ...item,
+                        label: { ...next.label, type: item.content.type },
+                    };
                 }),
             };
         case 'setItemType':
             return {
                 ...state,
-                items: updateItem(state.items, action.id, (item) => withItemType(item, action.type)),
+                items: updateItem(state.items, action.id, (item) =>
+                    withItemType(item, action.type),
+                ),
             };
         case 'updateItemText':
             return {
@@ -204,7 +270,11 @@ export function applyQueueAction(state: QueueState, action: QueueAction): QueueS
                         label: { ...item.label, type: 'text' },
                         text: { ...item.content.text, ...action.patch },
                     });
-                    return { ...item, label: { ...normalized.label, type: 'text' }, content: { type: 'text', text: normalized.text } };
+                    return {
+                        ...item,
+                        label: { ...normalized.label, type: 'text' },
+                        content: { type: 'text', text: normalized.text },
+                    };
                 }),
             };
         case 'updateItemImage':
@@ -217,7 +287,11 @@ export function applyQueueAction(state: QueueState, action: QueueAction): QueueS
                         label: { ...item.label, type: 'image' },
                         image: { ...item.content.image, ...action.patch },
                     });
-                    return { ...item, label: { ...normalized.label, type: 'image' }, content: { type: 'image', image: normalized.image } };
+                    return {
+                        ...item,
+                        label: { ...normalized.label, type: 'image' },
+                        content: { type: 'image', image: normalized.image },
+                    };
                 }),
             };
         case 'updateItemBarcode':
@@ -230,7 +304,14 @@ export function applyQueueAction(state: QueueState, action: QueueAction): QueueS
                         label: { ...item.label, type: 'barcode' },
                         barcode: { ...item.content.barcode, ...action.patch },
                     });
-                    return { ...item, label: { ...normalized.label, type: 'barcode' }, content: { type: 'barcode', barcode: normalized.barcode } };
+                    return {
+                        ...item,
+                        label: { ...normalized.label, type: 'barcode' },
+                        content: {
+                            type: 'barcode',
+                            barcode: normalized.barcode,
+                        },
+                    };
                 }),
             };
         case 'clear':
@@ -249,24 +330,33 @@ export const queueAtom: Atom.Writable<QueueState, QueueAction> = Atom.writable(
     },
 );
 
-export const useQueueMode = (): QueueMode => useAtomValue(queueAtom, (s) => s.mode);
-export const useQueueItems = (): QueueItem[] => useAtomValue(queueAtom, (s) => s.items);
+export const useQueueMode = (): QueueMode =>
+    useAtomValue(queueAtom, (s) => s.mode);
+export const useQueueItems = (): QueueItem[] =>
+    useAtomValue(queueAtom, (s) => s.items);
 
 export const useQueueActions = (): QueueActions => {
     const set = useAtomSet(queueAtom);
     return useMemo(
         () => ({
             setQueueMode: (mode) => set({ _tag: 'setQueueMode', mode }),
-            addFromConfig: (config, amount) => set({ _tag: 'addFromConfig', config, amount }),
+            addFromConfig: (config, amount) =>
+                set({ _tag: 'addFromConfig', config, amount }),
             removeItem: (id) => set({ _tag: 'removeItem', id }),
             moveItem: (id, overId) => set({ _tag: 'moveItem', id, overId }),
-            updateItemAmount: (id, amount) => set({ _tag: 'updateItemAmount', id, amount }),
-            updateItemLabel: (id, patch) => set({ _tag: 'updateItemLabel', id, patch }),
-            setItemLabelPadding: (id, side, value) => set({ _tag: 'setItemLabelPadding', id, side, value }),
+            updateItemAmount: (id, amount) =>
+                set({ _tag: 'updateItemAmount', id, amount }),
+            updateItemLabel: (id, patch) =>
+                set({ _tag: 'updateItemLabel', id, patch }),
+            setItemLabelPadding: (id, side, value) =>
+                set({ _tag: 'setItemLabelPadding', id, side, value }),
             setItemType: (id, type) => set({ _tag: 'setItemType', id, type }),
-            updateItemText: (id, patch) => set({ _tag: 'updateItemText', id, patch }),
-            updateItemImage: (id, patch) => set({ _tag: 'updateItemImage', id, patch }),
-            updateItemBarcode: (id, patch) => set({ _tag: 'updateItemBarcode', id, patch }),
+            updateItemText: (id, patch) =>
+                set({ _tag: 'updateItemText', id, patch }),
+            updateItemImage: (id, patch) =>
+                set({ _tag: 'updateItemImage', id, patch }),
+            updateItemBarcode: (id, patch) =>
+                set({ _tag: 'updateItemBarcode', id, patch }),
             clear: () => set({ _tag: 'clear' }),
         }),
         [set],

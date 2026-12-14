@@ -1,9 +1,9 @@
-import { NumberSetter } from '@/components/NumberSetter';
+import { NumberSetter } from '@/components/number-setter';
 import { paddingLimit } from '@/domain/config';
 import { SIDES } from '@/domain/paper';
 import { capitalize } from '@/lib/capitalize';
 import { useConfigActions, usePaperSize, useSheet } from '@/store';
-import { CustomAccordionItem } from './CustomAccordionItem';
+import { CustomAccordionItem } from './custom-accordion-item';
 
 export function SheetPaddingsItem() {
     const { paddings } = useSheet();

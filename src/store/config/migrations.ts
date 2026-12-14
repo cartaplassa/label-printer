@@ -4,7 +4,7 @@ import {
     createDefaultConfig,
     normalizeConfig,
 } from '@/domain/config';
-import type { Migration } from '@/lib/migratedStorage';
+import type { Migration } from '@/lib/migrated-storage';
 
 const recordSchema = Schema.Record(Schema.String, Schema.Unknown);
 

@@ -1,8 +1,7 @@
-import { Option, pipe } from 'effect';
+import { Number as EffectNumber, Option, pipe } from 'effect';
 import * as LengthExact from 'effect-units/LengthExact';
 import * as Rational from 'effect-units/Rational';
-import { mapOfStructs } from './mapOfStructs';
-import { Number as EffectNumber } from 'effect';
+import { mapOfStructs } from './map-of-structs';
 
 // biome-ignore format: keep table alignment
 const LENGTH_UNITS = mapOfStructs(

@@ -1,14 +1,14 @@
 import type { ReactNode } from 'react';
 import { Link, Redirect, Route, Switch, useLocation } from 'wouter';
-import PrintButton from '@/components/PrintButton';
-import ReloadFrame from '@/components/ReloadFrame';
-import RepoLink from '@/components/RepoLink';
-import ThemeToggle from '@/components/ThemeToggle';
+import { Logo } from '@/components/logo';
+import PrintButton from '@/components/print-button';
+import ReloadFrame from '@/components/reload-frame';
+import RepoLink from '@/components/repo-link';
+import ThemeToggle from '@/components/theme-toggle';
 import { cn } from '@/lib/cn';
-import { ContentTab } from './ContentTab';
-import { QueueTab } from './QueueTab';
-import { SizingTab } from './SizingTab';
-import { Logo } from '@/components/Logo';
+import { ContentTab } from './content-tab';
+import { QueueTab } from './queue-tab';
+import { SizingTab } from './sizing-tab';
 
 const tabs = [
     { href: '/content', label: 'Content' },

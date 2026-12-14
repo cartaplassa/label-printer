@@ -1,3 +1,4 @@
+import { getBarcodeValues } from './barcode-serial';
 import type {
     BarcodeConfig,
     Config,
@@ -10,7 +11,6 @@ import {
     createDefaultImageConfig,
     createDefaultTextConfig,
 } from './config';
-import { getBarcodeValues } from './barcodeSerial';
 
 export type QueueContent =
     | { type: 'text'; text: TextConfig }

@@ -2,8 +2,11 @@ import { useAtomSet, useAtomValue } from '@effect/atom-react';
 import { Option, Predicate, Schema } from 'effect';
 import { Atom } from 'effect/reactivity';
 import { useMemo } from 'react';
-import { type SheetConfig, PresetSchema as SheetPresetSchema } from '@/domain/config';
-import { createMigratedStorage } from '@/lib/migratedStorage';
+import {
+    type SheetConfig,
+    PresetSchema as SheetPresetSchema,
+} from '@/domain/config';
+import { createMigratedStorage } from '@/lib/migrated-storage';
 import { withFallback } from '@/lib/schema';
 
 export interface Preset {
@@ -75,7 +78,9 @@ const normalizePreset = (value: unknown): Option.Option<Preset> => {
     const legacy = Schema.decodeUnknownOption(LegacyPresetSchema)(value);
     if (Option.isNone(legacy)) return Option.none();
 
-    const sheet = Schema.decodeUnknownOption(SheetPresetSchema)(legacy.value.sizing);
+    const sheet = Schema.decodeUnknownOption(SheetPresetSchema)(
+        legacy.value.sizing,
+    );
     if (Option.isNone(sheet)) return Option.none();
 
     const name = normalizeName(legacy.value.name);
@@ -106,7 +111,9 @@ const presetsStorage = createMigratedStorage<PersistedPresets>({
     version: PRESETS_VERSION,
     defaultValue: () => ({ presets: [] }),
     decode: (state) => {
-        const parsed = Schema.decodeUnknownOption(PersistedPresetsSchema)(state);
+        const parsed = Schema.decodeUnknownOption(PersistedPresetsSchema)(
+            state,
+        );
         if (Option.isNone(parsed)) return Option.none();
         const presets = parsed.value.presets.flatMap((preset) => {
             const normalized = normalizePreset(preset);
@@ -133,10 +140,15 @@ export const applyPresetAction = (
     switch (action._tag) {
         case 'savePreset': {
             const name = normalizeName(action.name);
-            const sheet = Schema.decodeUnknownOption(SheetPresetSchema)(action.sheet);
+            const sheet = Schema.decodeUnknownOption(SheetPresetSchema)(
+                action.sheet,
+            );
             if (!name || Option.isNone(sheet)) return presets;
 
-            return [...presets, { id: createId(), name, sheet: sheet.value as SheetConfig }];
+            return [
+                ...presets,
+                { id: createId(), name, sheet: sheet.value as SheetConfig },
+            ];
         }
         case 'renamePreset': {
             const name = normalizeName(action.name);
@@ -167,7 +179,9 @@ export const applyPresetAction = (
             const existingIds = new Set(presets.map((preset) => preset.id));
 
             return [
-                ...presets.map((preset) => importedById.get(preset.id) ?? preset),
+                ...presets.map(
+                    (preset) => importedById.get(preset.id) ?? preset,
+                ),
                 ...[...importedById.values()].filter(
                     (preset) => !existingIds.has(preset.id),
                 ),
@@ -176,19 +190,24 @@ export const applyPresetAction = (
     }
 };
 
-const stateAtom = Atom.keepAlive(Atom.make<ReadonlyArray<Preset>>(loadPresets()));
+const stateAtom = Atom.keepAlive(
+    Atom.make<ReadonlyArray<Preset>>(loadPresets()),
+);
 
-export const presetsAtom: Atom.Writable<ReadonlyArray<Preset>, PresetAction> =
-    Atom.writable(
-        (get) => get(stateAtom),
-        (ctx, action) => {
-            const presets = applyPresetAction(ctx.get(stateAtom), action);
-            ctx.set(stateAtom, presets);
-            persist(presets);
-        },
-    );
+export const presetsAtom: Atom.Writable<
+    ReadonlyArray<Preset>,
+    PresetAction
+> = Atom.writable(
+    (get) => get(stateAtom),
+    (ctx, action) => {
+        const presets = applyPresetAction(ctx.get(stateAtom), action);
+        ctx.set(stateAtom, presets);
+        persist(presets);
+    },
+);
 
-export const usePresets = (): ReadonlyArray<Preset> => useAtomValue(presetsAtom);
+export const usePresets = (): ReadonlyArray<Preset> =>
+    useAtomValue(presetsAtom);
 
 export const usePresetActions = (): PresetActions => {
     const setPresets = useAtomSet(presetsAtom);

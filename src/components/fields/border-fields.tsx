@@ -1,6 +1,7 @@
-import { useId, type ComponentPropsWithRef } from 'react';
-import { ColorPickerPreset } from '@/components/ColorPickerPreset';
-import { NumberSetter } from '@/components/NumberSetter';
+import { type ComponentPropsWithRef, useId } from 'react';
+import { ColorPickerPreset } from '@/components/color-picker-preset';
+import { NumberSetter } from '@/components/number-setter';
+import { Row } from '@/components/row';
 import {
     Select,
     SelectContent,
@@ -16,7 +17,6 @@ import {
     type LabelConfig,
 } from '@/domain/config';
 import { cn } from '@/lib/cn';
-import { Row } from '@/components/Row';
 
 export interface BorderFieldsProps {
     label: LabelConfig;

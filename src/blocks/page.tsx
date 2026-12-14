@@ -12,12 +12,12 @@ import {
     TransformWrapper,
     useControls,
 } from 'react-zoom-pan-pinch';
+import { LabelCell } from '@/components/label-cell';
 import { Button } from '@/components/ui/button';
-import { LabelCell } from '@/components/LabelCell';
 import { generateBarcodeDataUrl } from '@/domain/barcode';
-import { getBarcodeValues } from '@/domain/barcodeSerial';
+import { getBarcodeValues } from '@/domain/barcode-serial';
 import { formatLength, formatSides } from '@/domain/paper';
-import { buildPrintCss } from '@/domain/printCss';
+import { buildPrintCss } from '@/domain/print-css';
 import { expandQueueItems, type QueueCell } from '@/domain/queue';
 import { cn } from '@/lib/cn';
 import {
@@ -37,7 +37,8 @@ function chunk<T>(items: T[], size: number): T[][] {
     if (size <= 0) return [items];
     if (items.length === 0) return [[]];
     const pages: T[][] = [];
-    for (let i = 0; i < items.length; i += size) pages.push(items.slice(i, i + size));
+    for (let i = 0; i < items.length; i += size)
+        pages.push(items.slice(i, i + size));
     return pages;
 }
 
@@ -77,7 +78,10 @@ function Sheet({ className, ...rest }: SheetProps) {
         return [Array.from({ length: cellCount }, () => '')];
     }, [label.type, barcode.mode, cellCount, serialImages]);
 
-    const queueCells = useMemo(() => expandQueueItems(queueItems), [queueItems]);
+    const queueCells = useMemo(
+        () => expandQueueItems(queueItems),
+        [queueItems],
+    );
     const queuePages = useMemo(() => {
         const perPage = Math.max(cellCount, 0);
         if (perPage === 0) return [[] as QueueCell[]];
@@ -122,15 +126,20 @@ function Sheet({ className, ...rest }: SheetProps) {
                             ? (pageValues as QueueCell[]).map((cell) => {
                                   const paddingOverflows =
                                       sheet.width <=
-                                          cell.label.paddings.left + cell.label.paddings.right ||
+                                          cell.label.paddings.left +
+                                              cell.label.paddings.right ||
                                       sheet.height <=
-                                          cell.label.paddings.top + cell.label.paddings.bottom;
+                                          cell.label.paddings.top +
+                                              cell.label.paddings.bottom;
                                   return (
                                       <div
                                           className="CELL"
                                           key={cell.key}
                                           style={{
-                                              padding: formatSides(cell.label.paddings, paper.unit),
+                                              padding: formatSides(
+                                                  cell.label.paddings,
+                                                  paper.unit,
+                                              ),
                                               outlineWidth:
                                                   cell.label.borderWidth > 0
                                                       ? `${cell.label.borderWidth}pt`
@@ -139,8 +148,10 @@ function Sheet({ className, ...rest }: SheetProps) {
                                                   cell.label.borderWidth > 0
                                                       ? `-${cell.label.borderWidth}pt`
                                                       : '0',
-                                              outlineColor: cell.label.borderColor,
-                                              outlineStyle: cell.label.borderStyle,
+                                              outlineColor:
+                                                  cell.label.borderColor,
+                                              outlineStyle:
+                                                  cell.label.borderStyle,
                                           }}
                                       >
                                           {!paddingOverflows ? (
@@ -159,8 +170,14 @@ function Sheet({ className, ...rest }: SheetProps) {
                             : (pageValues as string[]).map((value, i) => (
                                   // biome-ignore lint/suspicious/noArrayIndexKey: grid cells have no stable identity
                                   <div className="CELL" key={i}>
-                                      {!(sheet.width <= label.paddings.left + label.paddings.right ||
-                                      sheet.height <= label.paddings.top + label.paddings.bottom) &&
+                                      {!(
+                                          sheet.width <=
+                                              label.paddings.left +
+                                                  label.paddings.right ||
+                                          sheet.height <=
+                                              label.paddings.top +
+                                                  label.paddings.bottom
+                                      ) &&
                                           (label.type === 'image' ? (
                                               <div className="LABEL-IMAGE" />
                                           ) : label.type === 'barcode' ? (

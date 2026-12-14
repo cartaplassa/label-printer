@@ -1,8 +1,12 @@
 import { Schema } from 'effect';
 import type { NonEmptyArray } from 'effect/Array';
 import exampleImage from '@/assets/exampleImage';
-import { type ConfigOf, type FieldTable, mapOfFields } from '@/lib/mapOfFields';
-import { mapOfStructs } from '@/lib/mapOfStructs';
+import {
+    type ConfigOf,
+    type FieldTable,
+    mapOfFields,
+} from '@/lib/map-of-fields';
+import { mapOfStructs } from '@/lib/map-of-structs';
 import { withFallback } from '@/lib/schema';
 import { BARCODE_TYPES, type BarcodeType } from '../barcode';
 import { PAPER_FORMAT_KEYS, type PaperFormat, type Sides } from '../paper';

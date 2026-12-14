@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { SettingsContent } from './Settings';
 import { cn } from '@/lib/cn';
+import { SettingsContent } from './settings';
 
 const SIDEBAR_MIN_WIDTH = 320;
 const SIDEBAR_MAX_WIDTH = 720;

@@ -3,7 +3,7 @@ import {
     detectFormatFromFileName,
     getBarcodeValues,
     parseSerialInput,
-} from './barcodeSerial';
+} from './barcode-serial';
 
 describe('parseSerialInput', () => {
     it('parses JSON arrays of primitives', () => {

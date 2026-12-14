@@ -5,9 +5,11 @@ import {
     AlignRight,
     WrapText,
 } from 'lucide-react';
-import { ColorPickerPreset } from '@/components/ColorPickerPreset';
-import { ExpandableTextarea } from '@/components/ExpandableTextarea';
-import { NumberSetter } from '@/components/NumberSetter';
+import { useId } from 'react';
+import { ColorPickerPreset } from '@/components/color-picker-preset';
+import { ExpandableTextarea } from '@/components/expandable-textarea';
+import { NumberSetter } from '@/components/number-setter';
+import { Row } from '@/components/row';
 import { Button } from '@/components/ui/button';
 import {
     Select,
@@ -25,8 +27,6 @@ import {
     TEXT_SIZE_MAX,
     type TextConfig,
 } from '@/domain/config';
-import { Row } from '@/components/Row';
-import { useId } from 'react';
 
 export interface TextFieldsProps {
     value: TextConfig;

@@ -1,6 +1,6 @@
 import { Option } from 'effect';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createMigratedStorage, type Migration } from './migratedStorage';
+import { createMigratedStorage, type Migration } from './migrated-storage';
 
 const createMemoryStorage = () => {
     const data = new Map<string, string>();

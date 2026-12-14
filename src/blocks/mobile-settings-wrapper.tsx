@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
-import { SettingsContent } from './Settings';
+import { SettingsContent } from './settings';
 
 const MOBILE_HANDLE_HEIGHT = 44;
 const MOBILE_PEEK_HEIGHT = 200;

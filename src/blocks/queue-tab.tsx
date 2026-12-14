@@ -6,12 +6,13 @@ import {
     Trash2,
 } from 'lucide-react';
 import { type ComponentPropsWithRef, useId, useRef, useState } from 'react';
-import { BarcodeFields } from '@/components/Fields/BarcodeFields';
-import { BorderFields } from '@/components/Fields/BorderFields';
-import { ImageFields } from '@/components/Fields/ImageFields';
-import { LabelPaddingsFields } from '@/components/Fields/LabelPaddingsFields';
-import { TextFields } from '@/components/Fields/TextFields';
-import { LabelCell, type LabelCellProps } from '@/components/LabelCell';
+import { BarcodeFields } from '@/components/fields/barcode-fields';
+import { BorderFields } from '@/components/fields/border-fields';
+import { ImageFields } from '@/components/fields/image-fields';
+import { LabelPaddingsFields } from '@/components/fields/label-paddings-fields';
+import { TextFields } from '@/components/fields/text-fields';
+import { LabelCell, type LabelCellProps } from '@/components/label-cell';
+import { LabelTypeRadio } from '@/components/label-type-radio';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { RadioGroup } from '@/components/ui/radio-group';
@@ -23,7 +24,6 @@ import {
     useQueueMode,
     useSheet,
 } from '@/store';
-import { LabelTypeRadio } from '@/components/LabelTypeRadio';
 
 export function QueueTab() {
     const mode = useQueueMode();

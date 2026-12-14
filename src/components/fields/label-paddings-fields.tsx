@@ -1,4 +1,4 @@
-import { NumberSetter } from '@/components/NumberSetter';
+import { NumberSetter } from '@/components/number-setter';
 import { paddingLimit } from '@/domain/config';
 import { SIDES, type Side } from '@/domain/paper';
 import { capitalize } from '@/lib/capitalize';
