@@ -29,6 +29,7 @@ jobs:
       - name: Set up pnpm
         uses: pnpm/setup@v1
         with:
+          version: 11.29.1
           runtime: node@22
           cache: true
       - name: Install
