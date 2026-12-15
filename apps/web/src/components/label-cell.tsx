@@ -125,56 +125,64 @@ function ScaledLabelFrame({
 }
 
 function LabelContent({ content }: Pick<LabelCellProps, 'label' | 'content'>) {
-    return content.type === 'text' ? (
-        <p
-            style={{
-                marginBlockStart: 0,
-                marginBlockEnd: 0,
-                lineHeight: content.text.lineHeight,
-                letterSpacing: `${content.text.letterSpacing}em`,
-                textAlign: content.text.align,
-                fontSize: `${content.text.size}pt`,
-                fontFamily:
-                    (content.text.fontFamily &&
-                        FONTS?.[content.text.fontFamily]?.fullName) ??
-                    'system-ui',
-                fontWeight: content.text.fontWeight,
-                whiteSpace: content.text.wrap ? 'pre-wrap' : 'pre-wrap',
-                minWidth: content.text.wrap ? undefined : 'max-content',
-                color: content.text.color,
-            }}
-        >
-            {content.text.data}
-        </p>
-    ) : content.type === 'image' ? (
-        content.image.data ? (
-            <div
-                style={{
-                    WebkitPrintColorAdjust: 'exact',
-                    printColorAdjust: 'exact',
-                    background: `no-repeat center/contain url("${content.image.data}")`,
-                    width: '100%',
-                    height: '100%',
-                }}
-            />
-        ) : null
-    ) : (
-        (() => {
-            const url = generateBarcodeDataUrl(content.barcode).url;
-            return url ? (
+    switch (content.type) {
+        case 'text':
+            return (
+                <p
+                    style={{
+                        marginBlockStart: 0,
+                        marginBlockEnd: 0,
+                        lineHeight: content.text.lineHeight,
+                        letterSpacing: `${content.text.letterSpacing}em`,
+                        textAlign: content.text.align,
+                        fontSize: `${content.text.size}pt`,
+                        fontFamily:
+                            (content.text.fontFamily &&
+                                FONTS?.[content.text.fontFamily]?.fullName) ??
+                            'system-ui',
+                        fontWeight: content.text.fontWeight,
+                        whiteSpace: content.text.wrap ? 'pre-wrap' : 'pre-wrap',
+                        minWidth: content.text.wrap ? undefined : 'max-content',
+                        color: content.text.color,
+                    }}
+                >
+                    {content.text.data}
+                </p>
+            );
+
+        case 'image':
+            return content.image.data ? (
                 <div
                     style={{
                         WebkitPrintColorAdjust: 'exact',
                         printColorAdjust: 'exact',
-                        backgroundRepeat: 'no-repeat',
-                        backgroundPosition: 'center',
-                        backgroundSize: 'contain',
-                        backgroundImage: `url("${url}")`,
+                        background: `no-repeat center/contain url("${content.image.data}")`,
                         width: '100%',
                         height: '100%',
                     }}
                 />
             ) : null;
-        })()
-    );
+
+        case 'barcode':
+            return (() => {
+                const url = generateBarcodeDataUrl(content.barcode).url;
+                return url ? (
+                    <div
+                        style={{
+                            WebkitPrintColorAdjust: 'exact',
+                            printColorAdjust: 'exact',
+                            backgroundRepeat: 'no-repeat',
+                            backgroundPosition: 'center',
+                            backgroundSize: 'contain',
+                            backgroundImage: `url("${url}")`,
+                            width: '100%',
+                            height: '100%',
+                        }}
+                    />
+                ) : null;
+            })();
+
+        default:
+            return null;
+    }
 }
