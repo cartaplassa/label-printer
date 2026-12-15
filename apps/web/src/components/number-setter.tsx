@@ -1,4 +1,4 @@
-import type { ChangeEvent, ComponentPropsWithoutRef } from 'react';
+import type { ComponentPropsWithoutRef } from 'react';
 import { cn } from '@label-printer/ui-kit/lib/cn';
 import { Input } from '@label-printer/ui-kit/input';
 import { Slider } from '@label-printer/ui-kit/slider';

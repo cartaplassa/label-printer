@@ -4,7 +4,7 @@ import { Column } from '@label-printer/ui-kit/column';
 import { Input } from '@label-printer/ui-kit/input';
 import { Radio } from '@label-printer/ui-kit/radio';
 import { Row } from '@label-printer/ui-kit/row';
-import { type ChangeEvent, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { BarcodeContent } from '@/components/content/barcode-content';
 import { BorderContent } from '@/components/content/border-content';
 import { ImageContent } from '@/components/content/image-content';

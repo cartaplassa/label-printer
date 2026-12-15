@@ -5,13 +5,7 @@ import {
     GripVertical,
     Trash2,
 } from 'lucide-react';
-import {
-    type ChangeEvent,
-    type ComponentPropsWithRef,
-    useId,
-    useRef,
-    useState,
-} from 'react';
+import { type ComponentPropsWithRef, useId, useRef, useState } from 'react';
 import { BarcodeFields } from '@/components/fields/barcode-fields';
 import { BorderFields } from '@/components/fields/border-fields';
 import { ImageFields } from '@/components/fields/image-fields';
