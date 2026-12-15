@@ -32,6 +32,8 @@ jobs:
           version: 11
           runtime: node@22
           cache: true
+      - name: Install
+        run: pnpm install --frozen-lockfile
       - name: Build
         run: pnpm build
       - name: Setup Pages
@@ -41,7 +43,7 @@ jobs:
         if: ${{ !env.ACT }}
         uses: actions/upload-pages-artifact@v5
         with:
-          path: './dist'
+          path: './apps/web/dist'
 
   deploy:
     needs: build

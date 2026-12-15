@@ -1,3 +1,12 @@
+packages:
+  - apps/*
+  - packages/*
+
 allowBuilds:
   '@swc/core': true
   esbuild: true
+
+catalogs:
+  ui:
+    lucide-react: ^0.525.0
+
