@@ -13,11 +13,11 @@
   "iconLibrary": "lucide",
   "rtl": false,
   "aliases": {
-    "components": "@label-printer/ui-kit/components",
-    "utils": "@label-printer/ui-kit/lib/utils",
-    "ui": "@label-printer/ui-kit/components/ui",
-    "lib": "@label-printer/ui-kit/lib",
-    "hooks": "@label-printer/ui-kit/hooks"
+    "components": "#/components",
+    "utils": "#/lib/utils",
+    "ui": "#/components/ui",
+    "lib": "#/lib",
+    "hooks": "#/hooks"
   },
   "menuColor": "default",
   "menuAccent": "subtle",

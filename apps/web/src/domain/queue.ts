@@ -128,6 +128,25 @@ export function expandQueueItems(items: ReadonlyArray<QueueItem>): QueueCell[] {
     return cells;
 }
 
+export function countQueueCells(items: ReadonlyArray<QueueItem>): number {
+    let total = 0;
+
+    for (const item of items) {
+        const amount = clampAmount(item.amount);
+
+        if (
+            item.content.type === 'barcode' &&
+            item.content.barcode.mode === 'serial'
+        ) {
+            total += getBarcodeSerialValues(item.content.barcode).length * amount;
+        } else {
+            total += amount;
+        }
+    }
+
+    return total;
+}
+
 export function getQueueItemPreviewContent(item: QueueItem): {
     content: QueueContent;
     hint?: string;

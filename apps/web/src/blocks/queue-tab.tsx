@@ -1,11 +1,22 @@
+import { Alert } from '@label-printer/ui-kit/alert';
+import { Button } from '@label-printer/ui-kit/button';
+import { Input } from '@label-printer/ui-kit/input';
 import { cn } from '@label-printer/ui-kit/lib/cn';
+import { Radio } from '@label-printer/ui-kit/radio';
 import {
     ChevronsDownUp,
     ChevronsUpDown,
     GripVertical,
     Trash2,
 } from 'lucide-react';
-import { type ComponentPropsWithRef, useId, useRef, useState } from 'react';
+import {
+    type ComponentPropsWithRef,
+    type MouseEventHandler,
+    useId,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 import { BarcodeFields } from '@/components/fields/barcode-fields';
 import { BorderFields } from '@/components/fields/border-fields';
 import { ImageFields } from '@/components/fields/image-fields';
@@ -13,10 +24,9 @@ import { LabelPaddingsFields } from '@/components/fields/label-paddings-fields';
 import { TextFields } from '@/components/fields/text-fields';
 import { LabelCell, type LabelCellProps } from '@/components/label-cell';
 import { LabelTypeRadio } from '@/components/label-type-radio';
-import { Button } from '@label-printer/ui-kit/button';
-import { Input } from '@label-printer/ui-kit/input';
-import { Radio } from '@label-printer/ui-kit/radio';
-import { getQueueItemPreviewContent } from '@/domain/queue';
+import { countQueueCells, getQueueItemPreviewContent } from '@/domain/queue';
+import { useOnceAlert } from '@/hooks/use-once-alert';
+import { estimateQueueSizeBytes } from '@/lib/estimate-size';
 import {
     usePaperSize,
     useQueueActions,
@@ -25,10 +35,23 @@ import {
     useSheet,
 } from '@/store';
 
+const QUEUE_SIZE_WARNING_BYTES = 1024 ** 2;
+const QUEUE_CELL_WARNING_COUNT = 1000;
+
 export function QueueTab() {
     const mode = useQueueMode();
     const items = useQueueItems();
+    const itemsSizeBytes = useMemo(
+        () => estimateQueueSizeBytes(items),
+        [items],
+    );
+    const itemCellCount = useMemo(() => countQueueCells(items), [items]);
+    const isQueueLarge =
+        itemsSizeBytes > QUEUE_SIZE_WARNING_BYTES ||
+        itemCellCount > QUEUE_CELL_WARNING_COUNT;
     const { setQueueMode, clear, moveItem } = useQueueActions();
+    const queueIntroAlert = useOnceAlert('queue-intro');
+    const compactQueueAlert = useOnceAlert('queue-compact');
     const [dragId, setDragId] = useState<string | null>(null);
     const [dragIndex, setDragIndex] = useState<number | null>(null);
     const setDrag: (id: string | null, index: number | null) => void = (
@@ -50,6 +73,12 @@ export function QueueTab() {
 
     return (
         <div className="flex h-full min-h-0 flex-col gap-3">
+            {queueIntroAlert.visible && (
+                <div className="px-2">
+                    <AlertQueueIntro onClose={queueIntroAlert.onClose} />
+                </div>
+            )}
+
             <div className="flex items-center gap-2 px-2">
                 <Button
                     variant={mode === 'regular' ? 'default' : 'outline'}
@@ -73,6 +102,14 @@ export function QueueTab() {
                     </Button>
                 ) : null}
             </div>
+
+            {mode === 'queue' && compactQueueAlert.visible && isQueueLarge && (
+                <div className="px-2 flex flex-col gap-2">
+                    <AlertKeepQueueCompact
+                        onClose={compactQueueAlert.onClose}
+                    />
+                </div>
+            )}
 
             {mode !== 'queue' ? (
                 <CenteredTextBox>
@@ -389,3 +426,35 @@ function LabelPreview({ label, content, width, height, unit }: LabelCellProps) {
         </div>
     );
 }
+
+const AlertQueueIntro = ({
+    className,
+    onClose,
+    ...rest
+}: Alert.RootProps & { onClose?: MouseEventHandler<HTMLButtonElement> }) => (
+    <Alert.Root variant="info" className={className} {...rest}>
+        <Alert.Title>{'This is queue control tab'}</Alert.Title>
+        <Alert.Description>
+            {
+                'Content mode will fill one sheet with same labels. Queue mode will allow precise control over type and quantity of each kind of label.'
+            }
+        </Alert.Description>
+        <Alert.CloseButton onClick={onClose} />
+    </Alert.Root>
+);
+
+const AlertKeepQueueCompact = ({
+    className,
+    onClose,
+    ...rest
+}: Alert.RootProps & { onClose?: MouseEventHandler<HTMLButtonElement> }) => (
+    <Alert.Root variant="warning" className={className} {...rest}>
+        <Alert.Title>{'Try to keep the queue compact'}</Alert.Title>
+        <Alert.Description>
+            {
+                'Inlining too many individual barcodes and images will slow down the app. Breaking up queue into smaller chunks is preferrable.'
+            }
+        </Alert.Description>
+        <Alert.CloseButton onClick={onClose} />
+    </Alert.Root>
+);
