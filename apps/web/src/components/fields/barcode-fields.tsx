@@ -27,6 +27,7 @@ import {
     isBarcodeMode,
 } from '@/domain/config';
 import { capitalize } from '@/lib/capitalize';
+import { Alert } from '@label-printer/ui-kit/alert';
 
 export interface BarcodeFieldsProps {
     value: BarcodeConfig;
@@ -104,7 +105,8 @@ export function BarcodeFields({
                 <Select.Root
                     value={barcode.mode}
                     onValueChange={(value: string | null) => {
-                        if (typeof value === 'string' && isBarcodeMode(value)) onChange({ mode: value });
+                        if (typeof value === 'string' && isBarcodeMode(value))
+                            onChange({ mode: value });
                     }}
                 >
                     <Select.Trigger
@@ -141,7 +143,10 @@ export function BarcodeFields({
                         <Select.Root
                             value={barcode.serialFormat}
                             onValueChange={(value: string | null) => {
-                                if (typeof value === 'string' && isBarcodeSerialFormat(value))
+                                if (
+                                    typeof value === 'string' &&
+                                    isBarcodeSerialFormat(value)
+                                )
                                     onChange({ serialFormat: value });
                             }}
                         >
@@ -160,7 +165,10 @@ export function BarcodeFields({
                             <Select.Content>
                                 <Select.Group>
                                     {BARCODE_SERIAL_FORMATS.map((format) => (
-                                        <Select.Item value={format} key={format}>
+                                        <Select.Item
+                                            value={format}
+                                            key={format}
+                                        >
                                             {BARCODE_SERIAL_INPUT[format].label}
                                         </Select.Item>
                                     ))}
@@ -212,24 +220,28 @@ export function BarcodeFields({
                         </p>
                     </Row>
                     {clipboardError ? (
-                        <p className="text-sm text-destructive" role="alert">
-                            {clipboardError}
-                        </p>
+                        <Alert.Root>
+                            <Alert.Title>{'Clipboard error'}</Alert.Title>
+                            <Alert.Description>
+                                {clipboardError}
+                            </Alert.Description>
+                        </Alert.Root>
                     ) : null}
                 </>
             )}
 
             {activeError ? (
-                <p className="text-sm text-destructive" role="alert">
-                    {activeError}
-                </p>
+                <Alert.Root variant="error">
+                    <Alert.Title>{activeError}</Alert.Title>
+                </Alert.Root>
             ) : null}
             <Row>
                 <label htmlFor={barcodeTypeSelectId}>Type</label>
                 <Select.Root
                     value={barcode.type}
                     onValueChange={(value: string | null) => {
-                        if (typeof value === 'string' && isBarcodeType(value)) onChange({ type: value });
+                        if (typeof value === 'string' && isBarcodeType(value))
+                            onChange({ type: value });
                     }}
                 >
                     <Select.Trigger

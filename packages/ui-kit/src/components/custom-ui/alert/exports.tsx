@@ -6,7 +6,15 @@ import {
     TriangleAlert,
     X,
 } from 'lucide-react';
-import type { ComponentPropsWithRef, MouseEventHandler } from 'react';
+import {
+    type ComponentPropsWithRef,
+    type MouseEventHandler,
+    type ReactNode,
+    type TransitionEvent,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from 'react';
 import {
     Alert,
     AlertAction,
@@ -65,7 +73,64 @@ function Root({ className, children, variant, ...rest }: RootProps) {
     );
 }
 
+type CollapseProps = ComponentPropsWithRef<'div'> & {
+    open: boolean;
+    children: ReactNode;
+};
+
+function Collapse({ open, children, className, style, ...rest }: CollapseProps) {
+    const contentRef = useRef<HTMLDivElement>(null);
+    const [mounted, setMounted] = useState(open);
+    const [height, setHeight] = useState<number | undefined>(undefined);
+
+    useLayoutEffect(() => {
+        if (open) setMounted(true);
+    }, [open]);
+
+    useLayoutEffect(() => {
+        if (!mounted) return;
+        const el = contentRef.current;
+        if (!el) return;
+
+        if (open) {
+            setHeight(el.scrollHeight);
+            const frame = requestAnimationFrame(() => setHeight(undefined));
+            return () => cancelAnimationFrame(frame);
+        }
+
+        setHeight(el.scrollHeight);
+        const frame = requestAnimationFrame(() => setHeight(0));
+        return () => cancelAnimationFrame(frame);
+    }, [mounted, open]);
+
+    const handleTransitionEnd = (event: TransitionEvent<HTMLDivElement>) => {
+        if (
+            event.target !== event.currentTarget ||
+            event.propertyName !== 'height'
+        ) return;
+        if (!open) setMounted(false);
+    };
+
+    if (!mounted) return null;
+
+    return (
+        <div
+            aria-hidden={!open}
+            className={cn('overflow-hidden transition-[height] duration-200 ease-out', className)}
+            onTransitionEnd={handleTransitionEnd}
+            style={{
+                height: height === undefined ? 'auto' : `${height}px`,
+                ...style,
+            }}
+            {...rest}
+        >
+            <div ref={contentRef}>{children}</div>
+        </div>
+    );
+}
+
 export {
+    Collapse,
     type ActionProps,
     AlertAction as Action,
     AlertDescription as Description,
