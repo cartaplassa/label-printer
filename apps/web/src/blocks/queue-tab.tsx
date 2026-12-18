@@ -1,3 +1,4 @@
+import { Accordion } from '@label-printer/ui-kit/accordion';
 import { Alert } from '@label-printer/ui-kit/alert';
 import { Button } from '@label-printer/ui-kit/button';
 import { Input } from '@label-printer/ui-kit/input';
@@ -24,6 +25,7 @@ import { LabelPaddingsFields } from '@/components/fields/label-paddings-fields';
 import { TextFields } from '@/components/fields/text-fields';
 import { LabelCell, type LabelCellProps } from '@/components/label-cell';
 import { LabelTypeRadio } from '@/components/label-type-radio';
+import { QueuePresetItem } from '@/components/queue/queue-preset-item';
 import { countQueueCells, getQueueItemPreviewContent } from '@/domain/queue';
 import { useOnceAlert } from '@/hooks/use-once-alert';
 import { estimateQueueSizeBytes } from '@/lib/estimate-size';
@@ -84,13 +86,13 @@ export function QueueTab() {
                     variant={mode === 'regular' ? 'default' : 'outline'}
                     onClick={() => setQueueMode('regular')}
                 >
-                    Regular
+                    {'Regular'}
                 </Button>
                 <Button
                     variant={mode === 'queue' ? 'default' : 'outline'}
                     onClick={() => setQueueMode('queue')}
                 >
-                    Queue
+                    {'Queue'}
                 </Button>
                 {items.length > 0 ? (
                     <Button
@@ -98,49 +100,62 @@ export function QueueTab() {
                         className="ml-auto"
                         onClick={clear}
                     >
-                        Clear
+                        {'Clear'}
                     </Button>
                 ) : null}
             </div>
 
-            {mode === 'queue' && compactQueueAlert.visible && isQueueLarge && (
-                <div className="px-2 flex flex-col gap-2">
-                    <AlertKeepQueueCompact
-                        onClose={compactQueueAlert.onClose}
-                    />
-                </div>
-            )}
-
-            {mode !== 'queue' ? (
-                <CenteredTextBox>
-                    <p>Regular mode selected</p>
-                    <p className="text-xs">
-                        Switch to queue mode to build a print list
-                    </p>
-                </CenteredTextBox>
-            ) : items.length === 0 ? (
-                <CenteredTextBox>
-                    <p>Queue is empty</p>
-                    <p className="text-xs">Add a label from Content tab</p>
-                </CenteredTextBox>
-            ) : (
-                <div className="min-h-0 flex-1 overflow-y-auto">
-                    <div className="flex flex-col px-2">
-                        {items.map((item, index) => (
-                            <QueueItemCard
-                                key={item.id}
-                                index={index}
-                                dragId={dragId}
-                                dragIndex={dragIndex}
-                                setDrag={setDrag}
-                                overId={overId}
-                                setOver={setOver}
-                                onMove={moveItem}
+            <Accordion.Root
+                className="flex min-h-0 w-full flex-1 flex-col"
+                defaultValue={['saved-queues', 'queue']}
+                multiple
+            >
+                <QueuePresetItem />
+                <Accordion.ItemPreset value="queue" title="Queue">
+                    {mode === 'queue' &&
+                    compactQueueAlert.visible &&
+                    isQueueLarge ? (
+                        <div className="flex flex-col gap-2">
+                            <AlertKeepQueueCompact
+                                onClose={compactQueueAlert.onClose}
                             />
-                        ))}
-                    </div>
-                </div>
-            )}
+                        </div>
+                    ) : null}
+
+                    {mode !== 'queue' ? (
+                        <Alert.Root variant="info">
+                            <Alert.Title>{'Regular mode selected'}</Alert.Title>
+                            <Alert.Description>
+                                {'Switch to queue mode to build a print list'}
+                            </Alert.Description>
+                        </Alert.Root>
+                    ) : items.length === 0 ? (
+                        <Alert.Root variant="info">
+                            <Alert.Title>{'Queue is empty'}</Alert.Title>
+                            <Alert.Description>
+                                {'Add a label from Content tab'}
+                            </Alert.Description>
+                        </Alert.Root>
+                    ) : (
+                        <div className="min-h-0 flex-1 overflow-y-auto">
+                            <div className="flex flex-col px-2">
+                                {items.map((item, index) => (
+                                    <QueueItemCard
+                                        key={item.id}
+                                        index={index}
+                                        dragId={dragId}
+                                        dragIndex={dragIndex}
+                                        setDrag={setDrag}
+                                        overId={overId}
+                                        setOver={setOver}
+                                        onMove={moveItem}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </Accordion.ItemPreset>
+            </Accordion.Root>
         </div>
     );
 }
@@ -182,8 +197,7 @@ function QueueItemCard({
                 active={isOver && dragIndex !== null && dragIndex > index}
             />
             <div
-                /* TODO: find some more elegant way to handle that */
-                /* biome-ignore lint/a11y/useSemanticElements: contains button handle */
+                // biome-ignore lint/a11y/useSemanticElements: contains button handle
                 role="button"
                 tabIndex={0}
                 ref={cardRef}
@@ -380,22 +394,6 @@ function QueueItemCard({
         </div>
     );
 }
-
-const CenteredTextBox = ({
-    className,
-    children,
-    ...rest
-}: ComponentPropsWithRef<'div'>) => (
-    <div
-        className={cn(
-            'flex p-2 h-full text-center flex-col items-center justify-center text-muted-foreground',
-            className,
-        )}
-        {...rest}
-    >
-        {children}
-    </div>
-);
 
 type DropMarkerProps = Omit<ComponentPropsWithRef<'div'>, 'children'> & {
     active?: boolean;

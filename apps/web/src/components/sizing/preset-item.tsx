@@ -5,7 +5,8 @@ import { Column } from '@label-printer/ui-kit/column';
 import { Row } from '@label-printer/ui-kit/row';
 import { Option, Schema } from 'effect';
 import { ListChecks, Trash2, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { makeTransfer, parsePresetsTransfer } from '@/lib/transfer';
 import { PresetsSchema, usePresetActions, usePresets } from '@/store';
 import { ImportExport } from '../import-export/import-export';
 import { PresetForm } from './preset-form';
@@ -18,41 +19,6 @@ export function PresetItem() {
     const [selectedIds, setSelectedIds] = useState<Set<string>>(
         () => new Set(),
     );
-    const [exportErrorOpen, setExportErrorOpen] = useState(false);
-    const [importErrorOpen, setImportErrorOpen] = useState(false);
-    const exportErrorTimeout = useRef<number | undefined>(undefined);
-    const importErrorTimeout = useRef<number | undefined>(undefined);
-
-    useEffect(() => () => window.clearTimeout(exportErrorTimeout.current), []);
-    useEffect(() => () => window.clearTimeout(importErrorTimeout.current), []);
-
-    const showExportError = () => {
-        window.clearTimeout(exportErrorTimeout.current);
-        setExportErrorOpen(true);
-        exportErrorTimeout.current = window.setTimeout(
-            () => setExportErrorOpen(false),
-            3000,
-        );
-    };
-
-    const dismissExportError = () => {
-        window.clearTimeout(exportErrorTimeout.current);
-        setExportErrorOpen(false);
-    };
-
-    const showImportError = () => {
-        window.clearTimeout(importErrorTimeout.current);
-        setImportErrorOpen(true);
-        importErrorTimeout.current = window.setTimeout(
-            () => setImportErrorOpen(false),
-            3000,
-        );
-    };
-
-    const dismissImportError = () => {
-        window.clearTimeout(importErrorTimeout.current);
-        setImportErrorOpen(false);
-    };
 
     const startEdit = () => {
         setSelectedIds(new Set());
@@ -61,7 +27,6 @@ export function PresetItem() {
 
     const cancelEdit = () => {
         setSelectedIds(new Set());
-        dismissExportError();
         setIsEditMode(false);
     };
 
@@ -80,7 +45,8 @@ export function PresetItem() {
     };
 
     const handleImport = (data: unknown) => {
-        const parsed = Schema.decodeUnknownOption(PresetsSchema)(data);
+        const rawPresets = parsePresetsTransfer('sheet', data);
+        const parsed = Schema.decodeUnknownOption(PresetsSchema)(rawPresets);
         if (Option.isNone(parsed) || parsed.value.length === 0) {
             throw new Error('No valid presets found in import data');
         }
@@ -145,41 +111,16 @@ export function PresetItem() {
                     <ImportExport
                         exportDisabled={selectedIds.size === 0}
                         getData={() =>
-                            presets.filter((preset) =>
-                                selectedIds.has(preset.id),
+                            makeTransfer(
+                                'sheet',
+                                presets.filter((preset) =>
+                                    selectedIds.has(preset.id),
+                                ),
                             )
                         }
-                        filename="presets.json"
-                        onExportError={(error) => {
-                            console.error('Export failed:', error);
-                            showExportError();
-                        }}
+                        filename="label-printer-sheet-presets.json"
                         onImport={handleImport}
-                        onImportError={(error) => {
-                            console.error('Import failed:', error);
-                            showImportError();
-                        }}
                     />
-                    <Alert.Collapse open={exportErrorOpen}>
-                        <Alert.Root variant="error">
-                            <Alert.Title>Export failed</Alert.Title>
-                            <Alert.Description>
-                                Could not export presets. Check the console for
-                                details.
-                            </Alert.Description>
-                            <Alert.CloseButton onClick={dismissExportError} />
-                        </Alert.Root>
-                    </Alert.Collapse>
-                    <Alert.Collapse open={importErrorOpen}>
-                        <Alert.Root variant="error">
-                            <Alert.Title>Import failed</Alert.Title>
-                            <Alert.Description>
-                                Could not import presets. Check the console for
-                                details.
-                            </Alert.Description>
-                            <Alert.CloseButton onClick={dismissImportError} />
-                        </Alert.Root>
-                    </Alert.Collapse>
                 </Column>
             )}
         </Accordion.ItemPreset>

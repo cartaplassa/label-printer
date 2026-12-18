@@ -10,6 +10,7 @@ import { BorderContent } from '@/components/content/border-content';
 import { ImageContent } from '@/components/content/image-content';
 import { LabelPaddingsContent } from '@/components/content/label-paddings-content';
 import { TextContent } from '@/components/content/text-content';
+import { LabelPresetItem } from '@/components/label/label-preset-item';
 import { LabelCell } from '@/components/label-cell';
 import { LabelTypeRadio } from '@/components/label-type-radio';
 import { isLabelType, LABEL_TYPES } from '@/domain/config';
@@ -143,6 +144,7 @@ export function ContentTab() {
                         })()}
                     </Column>
                 </Accordion.ItemPreset>
+                <LabelPresetItem />
             </Accordion.Root>
         </Column>
     );

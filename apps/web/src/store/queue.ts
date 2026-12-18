@@ -28,6 +28,7 @@ interface QueueState {
 
 export interface QueueActions {
     setQueueMode: (mode: QueueMode) => void;
+    applyQueue: (items: ReadonlyArray<QueueItem>) => void;
     addFromConfig: (config: Config, amount: number) => void;
     removeItem: (id: string) => void;
     moveItem: (id: string, overId: string) => void;
@@ -47,6 +48,7 @@ export interface QueueActions {
 
 export type QueueAction =
     | { _tag: 'setQueueMode'; mode: QueueMode }
+    | { _tag: 'applyQueue'; items: ReadonlyArray<QueueItem> }
     | { _tag: 'addFromConfig'; config: Config; amount: number }
     | { _tag: 'removeItem'; id: string }
     | { _tag: 'moveItem'; id: string; overId: string }
@@ -66,11 +68,20 @@ export type QueueAction =
 
 const defaultState = (): QueueState => ({ mode: 'regular', items: [] });
 
+const createId = (): string =>
+    typeof crypto !== 'undefined' && 'randomUUID' in crypto
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null;
 }
 
-function normalizeQueueItem(value: unknown): QueueItem | null {
+function regenerateQueueItemIds(items: ReadonlyArray<QueueItem>): QueueItem[] {
+    return items.map((item) => ({ ...item, id: createId() }));
+}
+
+export function normalizeQueueItem(value: unknown): QueueItem | null {
     if (!isRecord(value) || typeof value.id !== 'string') return null;
 
     const amount = clampAmount(
@@ -154,6 +165,12 @@ export function applyQueueAction(
     switch (action._tag) {
         case 'setQueueMode':
             return { ...state, mode: action.mode };
+        case 'applyQueue':
+            return {
+                ...state,
+                mode: 'queue',
+                items: regenerateQueueItemIds(action.items),
+            };
         case 'addFromConfig':
             return {
                 ...state,
@@ -340,6 +357,7 @@ export const useQueueActions = (): QueueActions => {
     return useMemo(
         () => ({
             setQueueMode: (mode) => set({ _tag: 'setQueueMode', mode }),
+            applyQueue: (items) => set({ _tag: 'applyQueue', items }),
             addFromConfig: (config, amount) =>
                 set({ _tag: 'addFromConfig', config, amount }),
             removeItem: (id) => set({ _tag: 'removeItem', id }),

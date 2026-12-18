@@ -22,6 +22,7 @@ import {
     type Side,
     type Sides,
 } from '@/domain/paper';
+import type { LabelPresetContent } from '../label-presets';
 import { loadConfig, saveConfig } from './persistence';
 
 export interface ConfigActions {
@@ -35,6 +36,7 @@ export interface ConfigActions {
     updateSheet: (patch: SheetPatch) => void;
     setSheetPadding: (side: Side, value: number) => void;
     applyPreset: (sheet: SheetConfig) => void;
+    applyLabelPreset: (content: LabelPresetContent) => void;
     resetImage: () => void;
     resetConfig: () => void;
 }
@@ -58,6 +60,10 @@ export type ConfigAction =
           readonly value: number;
       }
     | { readonly _tag: 'applyPreset'; readonly sheet: SheetConfig }
+    | {
+          readonly _tag: 'applyLabelPreset';
+          readonly content: LabelPresetContent;
+      }
     | { readonly _tag: 'resetImage' }
     | { readonly _tag: 'resetConfig' };
 
@@ -147,6 +153,14 @@ export const applyConfigAction = (
             });
         case 'applyPreset':
             return applyPreset(config, action.sheet);
+        case 'applyLabelPreset':
+            return normalizeConfig({
+                ...config,
+                label: action.content.label,
+                image: action.content.image,
+                text: action.content.text,
+                barcode: action.content.barcode,
+            });
         case 'resetImage':
             return normalizeConfig({
                 ...config,
@@ -187,6 +201,8 @@ export const useConfigActions = (): ConfigActions => {
             setSheetPadding: (side, value) =>
                 setConfig({ _tag: 'setSheetPadding', side, value }),
             applyPreset: (sheet) => setConfig({ _tag: 'applyPreset', sheet }),
+            applyLabelPreset: (content) =>
+                setConfig({ _tag: 'applyLabelPreset', content }),
             resetImage: () => setConfig({ _tag: 'resetImage' }),
             resetConfig: () => setConfig({ _tag: 'resetConfig' }),
         }),
