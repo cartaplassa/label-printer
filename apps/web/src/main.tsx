@@ -3,8 +3,8 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Router } from 'wouter';
 import { ThemeProvider } from './components/theme-provider.tsx';
+import { bootstrapIndexedDbStorage } from './lib/indexed-db-storage';
 import './index.css';
-import App from './App.tsx';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -16,14 +16,30 @@ if (!rootElement) {
     );
 }
 
-createRoot(rootElement).render(
-    <StrictMode>
-        <ThemeProvider defaultTheme="dark" storageKey="label-printer-ui-theme">
-            <RegistryProvider>
-                <Router base={base}>
-                    <App />
-                </Router>
-            </RegistryProvider>
-        </ThemeProvider>
-    </StrictMode>,
-);
+const root = rootElement;
+
+function renderApp(App: typeof import('./App').default) {
+    createRoot(root).render(
+        <StrictMode>
+            <ThemeProvider
+                defaultTheme="dark"
+                storageKey="label-printer-ui-theme"
+            >
+                <RegistryProvider>
+                    <Router base={base}>
+                        <App />
+                    </Router>
+                </RegistryProvider>
+            </ThemeProvider>
+        </StrictMode>,
+    );
+}
+
+void bootstrapIndexedDbStorage()
+    .then(() => import('./App'))
+    .then(({ default: App }) => renderApp(App))
+    .catch((error) => {
+        console.error('Storage initialization failed:', error);
+        root.textContent =
+            'Could not initialize local storage. Reload the page to try again.';
+    });

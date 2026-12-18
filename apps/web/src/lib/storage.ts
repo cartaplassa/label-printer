@@ -6,6 +6,11 @@ export interface PersistedEnvelope {
     readonly version: number;
 }
 
+export interface StorageBackend {
+    readonly read: (key: string) => PersistedEnvelope | null;
+    readonly write: (key: string, envelope: PersistedEnvelope) => void;
+}
+
 const PersistedEnvelopeSchema = Schema.Unknown.pipe(
     Schema.decodeTo(
         Schema.Struct({
@@ -23,31 +28,52 @@ const PersistedEnvelopeSchema = Schema.Unknown.pipe(
     ),
 );
 
-export const readPersisted = (key: string): Effect.Effect<PersistedEnvelope> =>
-    Effect.gen(function* () {
-        const raw = yield* Effect.try({
-            try: () => {
-                if (typeof localStorage === 'undefined') return null;
-                const raw = localStorage.getItem(key);
-                return raw === null ? null : JSON.parse(raw);
-            },
-            catch: () => null,
-        }).pipe(Effect.catch(() => Effect.succeed(null)));
+const EMPTY_ENVELOPE: PersistedEnvelope = { state: {}, version: 0 };
 
-        return Schema.decodeUnknownSync(PersistedEnvelopeSchema)(raw);
-    });
+export function decodePersistedEnvelope(raw: unknown): PersistedEnvelope {
+    return Schema.decodeUnknownSync(PersistedEnvelopeSchema)(raw);
+}
+
+const localStorageBackend: StorageBackend = {
+    read: (key) => {
+        try {
+            if (typeof localStorage === 'undefined') return null;
+            const raw = localStorage.getItem(key);
+            return raw === null
+                ? null
+                : decodePersistedEnvelope(JSON.parse(raw));
+        } catch {
+            return null;
+        }
+    },
+    write: (key, envelope) => {
+        try {
+            if (typeof localStorage === 'undefined') return;
+            localStorage.setItem(key, JSON.stringify(envelope));
+        } catch {
+            // Persistence failures are non-fatal; the app keeps working in memory.
+        }
+    },
+};
+
+let activeBackend: StorageBackend = localStorageBackend;
+
+export function setStorageBackend(backend: StorageBackend): void {
+    activeBackend = backend;
+}
+
+export const readPersisted = (key: string): Effect.Effect<PersistedEnvelope> =>
+    Effect.sync(() => activeBackend.read(key) ?? EMPTY_ENVELOPE);
 
 export const writePersisted = (
     key: string,
     version: number,
     state: unknown,
 ): Effect.Effect<void> =>
-    Effect.gen(function* () {
-        yield* Effect.try({
-            try: () => {
-                if (typeof localStorage === 'undefined') return;
-                localStorage.setItem(key, JSON.stringify({ state, version }));
-            },
-            catch: () => undefined,
-        }).pipe(Effect.catch(() => Effect.void));
+    Effect.sync(() => {
+        try {
+            activeBackend.write(key, { state, version });
+        } catch {
+            // Persistence failures are non-fatal; the app keeps working in memory.
+        }
     });

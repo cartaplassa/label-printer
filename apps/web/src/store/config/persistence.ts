@@ -1,22 +1,13 @@
 import { type Config, createDefaultConfig } from '@/domain/config';
 import { createMigratedStorage } from '@/lib/migrated-storage';
-import {
-    decodeConfig,
-    migrateToV1,
-    migrateToV2,
-    migrateToV3,
-} from './migrations';
+import { decodeConfig } from './migrations';
 
 const configStorage = createMigratedStorage<Config>({
     key: 'labelPrinterStore',
-    version: 3,
+    version: 1,
     defaultValue: createDefaultConfig,
     decode: decodeConfig,
-    migrations: {
-        1: migrateToV1,
-        2: migrateToV2,
-        3: migrateToV3,
-    },
+    migrations: {},
 });
 
 export const loadConfig = configStorage.load;

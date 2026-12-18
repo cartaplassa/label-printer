@@ -1,5 +1,5 @@
 import { useAtomSet, useAtomValue } from '@effect/atom-react';
-import { Option, Predicate, Schema } from 'effect';
+import { Option, Schema } from 'effect';
 import { Atom } from 'effect/reactivity';
 import { useMemo } from 'react';
 import {
@@ -38,7 +38,7 @@ export type PresetAction =
     | { readonly _tag: 'deletePresets'; readonly ids: string[] }
     | { readonly _tag: 'importPresets'; readonly presets: Preset[] };
 
-const PRESETS_VERSION = 2;
+const PRESETS_VERSION = 1;
 const PRESETS_STORAGE_KEY = 'labelPrinterSizingPresets';
 export const PRESET_NAME_MAX_LENGTH = 60;
 
@@ -121,12 +121,7 @@ const presetsStorage = createMigratedStorage<PersistedPresets>({
         });
         return Option.some({ presets });
     },
-    migrations: {
-        2: (state) => {
-            if (!Predicate.isObject(state)) return Option.none();
-            return Option.some(state);
-        },
-    },
+    migrations: {},
 });
 
 const loadPresets = (): ReadonlyArray<Preset> => presetsStorage.load().presets;
