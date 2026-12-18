@@ -106,6 +106,7 @@ export function ContentTab() {
                 defaultValue={['cell', 'options']}
                 multiple
             >
+                <LabelPresetItem />
                 <Accordion.ItemPreset value="cell" title="Cell" isGrid>
                     <Column className="col-span-3">
                         <BorderContent />
@@ -144,7 +145,6 @@ export function ContentTab() {
                         })()}
                     </Column>
                 </Accordion.ItemPreset>
-                <LabelPresetItem />
             </Accordion.Root>
         </Column>
     );
