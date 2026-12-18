@@ -28,7 +28,9 @@ export function ItemPreset({
 }: ItemPresetProps) {
     return (
         <AccordionItem className={cn(className)} {...props}>
-            <AccordionTrigger className="px-2">{title}</AccordionTrigger>
+            <AccordionTrigger className="px-2 cursor-pointer">
+                <b>{title}</b>
+            </AccordionTrigger>
             <AccordionContent
                 className={cn(
                     'gap-4 text-balance overflow-visible p-2',
@@ -43,7 +45,13 @@ export function ItemPreset({
     );
 }
 
-export type { ContentProps, ItemProps, ItemPresetProps, RootProps, TriggerProps };
+export type {
+    ContentProps,
+    ItemProps,
+    ItemPresetProps,
+    RootProps,
+    TriggerProps,
+};
 export {
     Accordion as Root,
     AccordionContent as Content,
