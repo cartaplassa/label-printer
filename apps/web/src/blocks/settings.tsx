@@ -61,7 +61,7 @@ export function SettingsContent({
             <div className="flex flex-col gap-2 p-2">
                 <div className="flex items-center gap-2">
                     <Logo className="size-6 shrink-0" />
-                    <h1 className="font-semibold">{t('app.name')}</h1>
+                    <h1 className="leading-3 font-semibold">{t('app.name')}</h1>
                     <div className="grow" />
                     <PrintButton />
                     <LanguageToggle />

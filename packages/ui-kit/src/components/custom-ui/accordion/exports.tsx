@@ -14,7 +14,6 @@ type TriggerProps = BaseAccordion.Trigger.Props;
 type ContentProps = BaseAccordion.Panel.Props;
 
 interface ItemPresetProps extends Omit<ItemProps, 'title'> {
-    isGrid?: boolean;
     title: ReactNode;
     children: ReactNode;
 }
@@ -23,7 +22,6 @@ export function ItemPreset({
     className,
     title,
     children,
-    isGrid,
     ...props
 }: ItemPresetProps) {
     return (
@@ -33,10 +31,7 @@ export function ItemPreset({
             </AccordionTrigger>
             <AccordionContent
                 className={cn(
-                    'gap-4 text-balance overflow-visible p-2',
-                    isGrid
-                        ? 'grid grid-cols-[min-content_1fr_min-content]'
-                        : 'flex flex-col',
+                    'gap-4 text-balance overflow-visible p-2 flex flex-col',
                 )}
             >
                 {children}

@@ -112,11 +112,7 @@ export function ContentTab() {
                 multiple
             >
                 <LabelPresetItem />
-                <Accordion.ItemPreset
-                    value="cell"
-                    title={t('content.cell')}
-                    isGrid
-                >
+                <Accordion.ItemPreset value="cell" title={t('content.cell')}>
                     <Column className="col-span-3">
                         <BorderContent />
                     </Column>

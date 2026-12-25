@@ -16,11 +16,9 @@ export function SheetPaddingsItem() {
         <Accordion.ItemPreset
             value="sheet-paddings"
             title={t('sizing.sheetPaddings')}
-            isGrid
         >
             {SIDES.map((side) => (
                 <NumberSetter
-                    isSubgrid
                     key={side}
                     value={paddings[side]}
                     setValue={(newValue) => setSheetPadding(side, newValue)}

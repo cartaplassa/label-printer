@@ -15,7 +15,7 @@ export const ru = {
             select: 'Выбрать',
         },
         app: {
-            name: 'label-printer',
+            name: 'Label printer',
             openRepository: 'Открыть репозиторий на GitHub',
             title: 'Принтер этикеток',
             storageInitError:

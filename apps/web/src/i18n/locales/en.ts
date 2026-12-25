@@ -15,7 +15,7 @@ export const en = {
             select: 'Select',
         },
         app: {
-            name: 'label-printer',
+            name: 'Label printer',
             openRepository: 'Open GitHub repository',
             title: 'Label printer',
             storageInitError:

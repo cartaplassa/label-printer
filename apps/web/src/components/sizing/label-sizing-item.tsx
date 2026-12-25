@@ -10,13 +10,8 @@ export function LabelSizeItem() {
     const t = useTranslate();
 
     return (
-        <Accordion.ItemPreset
-            value="label-size"
-            title={t('sizing.labelSize')}
-            isGrid
-        >
+        <Accordion.ItemPreset value="label-size" title={t('sizing.labelSize')}>
             <NumberSetter
-                isSubgrid
                 value={width}
                 setValue={(width) => updateSheet({ width })}
                 max={paperWidth}
@@ -24,7 +19,6 @@ export function LabelSizeItem() {
                 label={t('sizing.width')}
             />
             <NumberSetter
-                isSubgrid
                 value={height}
                 setValue={(height) => updateSheet({ height })}
                 max={paperHeight}

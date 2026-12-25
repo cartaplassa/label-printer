@@ -25,7 +25,6 @@ export function LabelPaddingsFields({
         <>
             {SIDES.map((side) => (
                 <NumberSetter
-                    isSubgrid
                     key={side}
                     value={paddings[side]}
                     setValue={(newValue) => onChangeSide(side, newValue)}

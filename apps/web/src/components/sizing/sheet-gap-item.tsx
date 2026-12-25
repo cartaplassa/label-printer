@@ -10,13 +10,8 @@ export function SheetGapItem() {
     const t = useTranslate();
 
     return (
-        <Accordion.ItemPreset
-            isGrid
-            value="sheet-gap"
-            title={t('sizing.sheetGap')}
-        >
+        <Accordion.ItemPreset value="sheet-gap" title={t('sizing.sheetGap')}>
             <NumberSetter
-                isSubgrid
                 value={gapX}
                 setValue={(newGapX) => updateSheet({ gapX: newGapX })}
                 max={width}
@@ -24,7 +19,6 @@ export function SheetGapItem() {
                 label={t('sizing.xGap')}
             />
             <NumberSetter
-                isSubgrid
                 value={gapY}
                 setValue={(newGapY) => updateSheet({ gapY: newGapY })}
                 max={height}
