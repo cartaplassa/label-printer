@@ -96,7 +96,7 @@ export function LabelPresetItem() {
                 </Row>
             )}
             {presets.length === 0 ? (
-                <Alert.Root variant="info">
+                <Alert.Root variant="placeholder">
                     <Alert.Title>{t('presets.label.emptyTitle')}</Alert.Title>
                     <Alert.Description>
                         {t('presets.label.emptyDescription')}

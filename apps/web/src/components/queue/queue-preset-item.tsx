@@ -96,7 +96,7 @@ export function QueuePresetItem() {
                 </Row>
             )}
             {presets.length === 0 ? (
-                <Alert.Root variant="info">
+                <Alert.Root variant="placeholder">
                     <Alert.Title>{t('presets.queue.emptyTitle')}</Alert.Title>
                     <Alert.Description>
                         {t('presets.queue.emptyDescription')}

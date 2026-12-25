@@ -1,14 +1,14 @@
 import {
-    CircleCheckBig,
-    Info,
+    CircleCheckBig as SuccessIcon,
+    Info as InfoIcon,
     type LucideIcon,
-    OctagonX,
-    TriangleAlert,
-    X,
+    OctagonX as ErrorIcon,
+    TriangleAlert as WarningIcon,
+    SquareDashedPlus as PlaceholderIcon,
+    X as CloseIcon,
 } from 'lucide-react';
 import {
     type ComponentPropsWithRef,
-    type MouseEventHandler,
     type ReactNode,
     type TransitionEvent,
     useLayoutEffect,
@@ -34,7 +34,7 @@ const CloseButton = ({ className, ...rest }: CloseButtonProps) => (
             className={cn('cursor-pointer text-card-foreground', className)}
             {...rest}
         >
-            <X size={16} />
+            <CloseIcon size={16} />
         </button>
     </AlertAction>
 );
@@ -42,12 +42,14 @@ const CloseButton = ({ className, ...rest }: CloseButtonProps) => (
 const ROOT_VARIANTS = ['info', 'warning', 'error', 'success'];
 type RootVariant = (typeof ROOT_VARIANTS)[number];
 const VARIANT_ICONS: Record<RootVariant, LucideIcon> = {
-    info: Info,
-    warning: TriangleAlert,
-    error: OctagonX,
-    success: CircleCheckBig,
+    placeholder: PlaceholderIcon,
+    info: InfoIcon,
+    warning: WarningIcon,
+    error: ErrorIcon,
+    success: SuccessIcon,
 } as const;
 const VARIANT_STYLES: Record<RootVariant, string> = {
+    placeholder: '',
     info: 'text-sky-900 border-sky-200 bg-sky-50 dark:border-sky-900 dark:bg-sky-950 dark:text-sky-50',
     warning:
         'text-amber-900 border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-50',
@@ -59,7 +61,12 @@ type RootProps = Omit<ComponentPropsWithRef<typeof Alert>, 'variant'> & {
     variant?: RootVariant;
 };
 
-function Root({ className, children, variant, ...rest }: RootProps) {
+function Root({
+    className,
+    children,
+    variant = 'default',
+    ...rest
+}: RootProps) {
     const Icon = variant ? VARIANT_ICONS[variant] : null;
     return (
         <Alert
@@ -78,7 +85,13 @@ type CollapseProps = ComponentPropsWithRef<'div'> & {
     children: ReactNode;
 };
 
-function Collapse({ open, children, className, style, ...rest }: CollapseProps) {
+function Collapse({
+    open,
+    children,
+    className,
+    style,
+    ...rest
+}: CollapseProps) {
     const contentRef = useRef<HTMLDivElement>(null);
     const [mounted, setMounted] = useState(open);
     const [height, setHeight] = useState<number | undefined>(undefined);
@@ -107,7 +120,8 @@ function Collapse({ open, children, className, style, ...rest }: CollapseProps) 
         if (
             event.target !== event.currentTarget ||
             event.propertyName !== 'height'
-        ) return;
+        )
+            return;
         if (!open) setMounted(false);
     };
 
@@ -116,7 +130,10 @@ function Collapse({ open, children, className, style, ...rest }: CollapseProps) 
     return (
         <div
             aria-hidden={!open}
-            className={cn('overflow-hidden transition-[height] duration-200 ease-out', className)}
+            className={cn(
+                'overflow-hidden transition-[height] duration-200 ease-out',
+                className,
+            )}
             onTransitionEnd={handleTransitionEnd}
             style={{
                 height: height === undefined ? 'auto' : `${height}px`,

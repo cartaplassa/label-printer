@@ -1,5 +1,5 @@
 import { Button } from '@label-printer/ui-kit/button';
-import { Github } from 'lucide-react';
+import { GitFork } from 'lucide-react';
 import { useTranslate } from '@/i18n/use-translate';
 
 const RepoLink = () => {
@@ -13,7 +13,7 @@ const RepoLink = () => {
             rel="noopener"
         >
             <Button variant="outline" aria-label={label} title={label}>
-                <Github />
+                <GitFork />
             </Button>
         </a>
     );

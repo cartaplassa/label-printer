@@ -126,7 +126,7 @@ export function QueueTab() {
                     ) : null}
 
                     {mode !== 'queue' ? (
-                        <Alert.Root variant="info">
+                        <Alert.Root variant="placeholder">
                             <Alert.Title>
                                 {t('queue.regularModeSelected')}
                             </Alert.Title>
@@ -135,7 +135,7 @@ export function QueueTab() {
                             </Alert.Description>
                         </Alert.Root>
                     ) : items.length === 0 ? (
-                        <Alert.Root variant="info">
+                        <Alert.Root variant="placeholder">
                             <Alert.Title>{t('queue.isEmpty')}</Alert.Title>
                             <Alert.Description>
                                 {t('queue.addFromContent')}

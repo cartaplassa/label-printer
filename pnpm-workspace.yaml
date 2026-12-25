@@ -8,5 +8,5 @@ allowBuilds:
 
 catalogs:
   ui:
-    lucide-react: ^0.525.0
+    lucide-react: ^1.96.0
 

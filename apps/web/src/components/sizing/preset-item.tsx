@@ -90,7 +90,7 @@ export function PresetItem() {
                 </Row>
             )}
             {presets.length === 0 ? (
-                <Alert.Root variant="info">
+                <Alert.Root variant="placeholder">
                     <Alert.Title>{t('presets.sheet.emptyTitle')}</Alert.Title>
                     <Alert.Description>
                         {t('presets.sheet.emptyDescription')}

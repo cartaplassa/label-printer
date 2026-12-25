@@ -232,7 +232,7 @@ export function BarcodeFields({
                         </p>
                     </Row>
                     {clipboardError ? (
-                        <Alert.Root>
+                        <Alert.Root variant="error">
                             <Alert.Title>
                                 {t('fields.clipboardErrorTitle')}
                             </Alert.Title>
