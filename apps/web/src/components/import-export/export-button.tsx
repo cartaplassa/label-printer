@@ -1,3 +1,4 @@
+import { useTranslate } from '@/i18n/use-translate';
 import { Button } from '@label-printer/ui-kit/button';
 import { cn } from '@label-printer/ui-kit/lib/cn';
 import { Check, Copy, Download } from 'lucide-react';
@@ -20,6 +21,7 @@ export function ExportButton({
 }: ExportButtonProps) {
     const [copied, setCopied] = useState(false);
     const [downloaded, setDownloaded] = useState(false);
+    const t = useTranslate();
 
     useEffect(() => {
         if (!copied) return;
@@ -35,7 +37,7 @@ export function ExportButton({
 
     const handleCopy = async () => {
         if (!navigator.clipboard) {
-            onError?.(new Error('Clipboard is not available'));
+            onError?.(new Error(t('errors.clipboardUnavailable')));
             return;
         }
         try {
@@ -74,10 +76,12 @@ export function ExportButton({
                 variant="outline"
                 onClick={handleCopy}
                 disabled={copied || disabled}
-                aria-label="Copy JSON to clipboard"
+                aria-label={t('importExport.copyJson')}
             >
                 {copied ? <Check /> : <Copy />}
-                <span>{copied ? 'Copied' : 'Copy'}</span>
+                <span>
+                    {copied ? t('importExport.copied') : t('importExport.copy')}
+                </span>
             </Button>
             <Button
                 type="button"
@@ -85,10 +89,14 @@ export function ExportButton({
                 variant="outline"
                 onClick={handleDownload}
                 disabled={downloaded || disabled}
-                aria-label="Download JSON file"
+                aria-label={t('importExport.downloadJson')}
             >
                 {downloaded ? <Check /> : <Download />}
-                <span>{downloaded ? 'Downloaded' : 'Download'}</span>
+                <span>
+                    {downloaded
+                        ? t('importExport.downloaded')
+                        : t('importExport.download')}
+                </span>
             </Button>
         </div>
     );

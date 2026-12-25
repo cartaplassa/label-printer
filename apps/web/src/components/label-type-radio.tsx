@@ -2,10 +2,12 @@ import { type ComponentPropsWithRef, useId } from 'react';
 import { Field } from '@label-printer/ui-kit/field';
 import { Radio } from '@label-printer/ui-kit/radio';
 
-import { capitalize } from '@/lib/capitalize';
+import type { LabelType } from '@/domain/config';
+import { labelTypeKey } from '@/i18n/keys';
+import { useTranslate } from '@/i18n/use-translate';
 
 export type LabelTypeRadioProps = ComponentPropsWithRef<typeof Field.Root> & {
-    labelType: string;
+    labelType: LabelType;
 };
 
 // Good model, but doesn't work when settings
@@ -18,12 +20,13 @@ export function LabelTypeRadio({
 }: LabelTypeRadioProps) {
     const intId = useId();
     const id = extId ?? intId;
+    const t = useTranslate();
 
     return (
         <Field.Root orientation="horizontal" {...rest}>
             <Radio.Item id={id} value={labelType} />
             <Field.Content>
-                <label htmlFor={id}>{capitalize(labelType)}</label>
+                <label htmlFor={id}>{t(labelTypeKey(labelType))}</label>
             </Field.Content>
         </Field.Root>
     );

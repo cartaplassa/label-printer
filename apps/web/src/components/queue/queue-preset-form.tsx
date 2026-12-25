@@ -7,6 +7,7 @@ import {
     type SubmitEventHandler,
     useState,
 } from 'react';
+import { useTranslate } from '@/i18n/use-translate';
 import {
     QUEUE_PRESET_NAME_MAX_LENGTH,
     useQueueItems,
@@ -21,6 +22,7 @@ export function QueuePresetForm({ className, ...rest }: QueuePresetFormProps) {
     const { savePreset } = useQueuePresetActions();
     const trimmedName = name.trim();
     const canSave = Boolean(trimmedName) && items.length > 0;
+    const t = useTranslate();
 
     const handleSubmit: SubmitEventHandler<HTMLFormElement> = (event) => {
         event.preventDefault();
@@ -37,9 +39,9 @@ export function QueuePresetForm({ className, ...rest }: QueuePresetFormProps) {
             {...rest}
         >
             <Input
-                aria-label="Queue preset name"
+                aria-label={t('presets.queue.name')}
                 className="flex-1"
-                placeholder="Queue name"
+                placeholder={t('presets.queue.namePlaceholder')}
                 maxLength={QUEUE_PRESET_NAME_MAX_LENGTH}
                 value={name}
                 onChange={(event) => setName(event.target.value)}
@@ -47,8 +49,8 @@ export function QueuePresetForm({ className, ...rest }: QueuePresetFormProps) {
             <Button
                 type="submit"
                 disabled={!canSave}
-                aria-label="Save queue preset"
-                title="Save queue preset"
+                aria-label={t('presets.queue.save')}
+                title={t('presets.queue.save')}
             >
                 <Save />
             </Button>

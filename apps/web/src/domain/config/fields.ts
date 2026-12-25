@@ -52,13 +52,13 @@ export const isBarcodeMode = (value: unknown): value is BarcodeMode =>
 
 // biome-ignore format: keep table alignment
 export const BARCODE_SERIAL_INPUT = mapOfStructs(
-    ['key',   'label', 'extensions',            'placeholder'                       ],
-    // ---------------------------------------------------------------------------- //
-    ['auto',  'Auto',  [] as readonly string[], ''                                  ],
-    ['json',  'JSON',  ['.json'],               '["ABC-001", "ABC-002", "ABC-003"]' ],
-    ['csv',   'CSV',   ['.csv'],                'value\nABC-001\nABC-002\nABC-003'  ],
-    ['yaml',  'YAML',  ['.yaml', '.yml'],       '- ABC-001\n- ABC-002\n- ABC-003'   ],
-    ['lines', 'Lines', ['.txt'],                'ABC-001\nABC-002\nABC-003'         ],
+    ['key',   'extensions'            ],
+    // ------------------------------- //
+    ['auto',  [] as readonly string[] ],
+    ['json',  ['.json']               ],
+    ['csv',   ['.csv']                ],
+    ['yaml',  ['.yaml', '.yml']       ],
+    ['lines', ['.txt']                ],
 );
 export type BarcodeSerialFormat = keyof typeof BARCODE_SERIAL_INPUT;
 export const BARCODE_SERIAL_FORMATS = Object.keys(

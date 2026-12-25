@@ -1,16 +1,22 @@
 import { Button } from '@label-printer/ui-kit/button';
 import { Github } from 'lucide-react';
+import { useTranslate } from '@/i18n/use-translate';
 
-const RepoLink = () => (
-    <a
-        href="https://github.com/cartaplassa/label-printer"
-        target="_blank"
-        rel="noopener"
-    >
-        <Button variant="outline">
-            <Github />
-        </Button>
-    </a>
-);
+const RepoLink = () => {
+    const t = useTranslate();
+    const label = t('app.openRepository');
+
+    return (
+        <a
+            href="https://github.com/cartaplassa/label-printer"
+            target="_blank"
+            rel="noopener"
+        >
+            <Button variant="outline" aria-label={label} title={label}>
+                <Github />
+            </Button>
+        </a>
+    );
+};
 
 export default RepoLink;

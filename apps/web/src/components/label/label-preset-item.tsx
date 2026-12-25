@@ -6,6 +6,7 @@ import { Row } from '@label-printer/ui-kit/row';
 import { Option } from 'effect';
 import { ListChecks, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslate } from '@/i18n/use-translate';
 import { makeTransfer, parsePresetsTransfer } from '@/lib/transfer';
 import { useLabelPresetActions, useLabelPresets } from '@/store';
 import { normalizeLabelPreset } from '@/store/label-presets';
@@ -20,6 +21,7 @@ export function LabelPresetItem() {
     const [selectedIds, setSelectedIds] = useState<Set<string>>(
         () => new Set(),
     );
+    const t = useTranslate();
 
     const startEdit = () => {
         setSelectedIds(new Set());
@@ -53,14 +55,17 @@ export function LabelPresetItem() {
         });
 
         if (presets.length === 0) {
-            throw new Error('No valid label presets found in import data');
+            throw new Error(t('errors.noLabelPresets'));
         }
 
         importPresets(presets);
     };
 
     return (
-        <Accordion.ItemPreset value="saved-labels" title="Saved labels">
+        <Accordion.ItemPreset
+            value="saved-labels"
+            title={t('presets.label.saved')}
+        >
             {isEditMode ? (
                 <Row>
                     <Button
@@ -70,7 +75,7 @@ export function LabelPresetItem() {
                         onClick={handleRemoveSelected}
                     >
                         <Trash2 />
-                        {'Remove'}
+                        {t('common.remove')}
                     </Button>
                     <Button
                         className="flex-1"
@@ -78,7 +83,7 @@ export function LabelPresetItem() {
                         onClick={cancelEdit}
                     >
                         <X />
-                        {'Cancel'}
+                        {t('common.cancel')}
                     </Button>
                 </Row>
             ) : (
@@ -86,15 +91,15 @@ export function LabelPresetItem() {
                     <LabelPresetForm className="flex-1" />
                     <Button variant="outline" onClick={startEdit}>
                         <ListChecks />
-                        {'Edit'}
+                        {t('common.edit')}
                     </Button>
                 </Row>
             )}
             {presets.length === 0 ? (
                 <Alert.Root variant="info">
-                    <Alert.Title>{'No saved labels yet'}</Alert.Title>
+                    <Alert.Title>{t('presets.label.emptyTitle')}</Alert.Title>
                     <Alert.Description>
-                        {'Name the current label to save it here.'}
+                        {t('presets.label.emptyDescription')}
                     </Alert.Description>
                 </Alert.Root>
             ) : (

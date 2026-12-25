@@ -6,11 +6,17 @@ import {
     PAPER_FORMAT_KEYS,
     PAPER_FORMATS,
 } from '@/domain/paper';
+import { unitKey } from '@/i18n/keys';
+import { useTranslate } from '@/i18n/use-translate';
 import { useConfigActions, useSheet } from '@/store';
 
 export function PaperControls() {
     const { format, landscape } = useSheet();
     const { setPaperFormat, toggleLandscape } = useConfigActions();
+    const t = useTranslate();
+    const orientationLabel = landscape
+        ? t('sizing.switchToPortrait')
+        : t('sizing.switchToLandscape');
 
     return (
         <div className="flex items-center gap-2 px-2">
@@ -31,7 +37,8 @@ export function PaperControls() {
 
                             return (
                                 <Select.Item key={formatKey} value={formatKey}>
-                                    {formatKey} · {width} × {height} {unit}
+                                    {formatKey} · {width} × {height}{' '}
+                                    {t(unitKey(unit))}
                                 </Select.Item>
                             );
                         })}
@@ -41,9 +48,8 @@ export function PaperControls() {
             <Button
                 onClick={toggleLandscape}
                 variant={landscape ? 'default' : 'outline'}
-                aria-label={
-                    landscape ? 'Switch to portrait' : 'Switch to landscape'
-                }
+                aria-label={orientationLabel}
+                title={orientationLabel}
             >
                 {landscape ? <RotateCwSquare /> : <RotateCcwSquare />}
             </Button>

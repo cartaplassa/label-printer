@@ -1,4 +1,5 @@
 import { cn } from '@label-printer/ui-kit/lib/cn';
+import { useTranslate } from '@/i18n/use-translate';
 import { useEffect, useRef } from 'react';
 import { SettingsContent } from './settings';
 
@@ -18,6 +19,7 @@ export function DesktopSettingsWrapper({
     width: rawWidth,
     onWidthChange,
 }: DesktopSettingsWrapperProps) {
+    const t = useTranslate();
     const dragRef = useRef<{
         startX: number;
         startWidth: number;
@@ -94,12 +96,12 @@ export function DesktopSettingsWrapper({
         <aside
             className="relative hidden h-full shrink-0 border-l border-stone-500 bg-background md:flex"
             style={{ width }}
-            aria-label="Settings sidebar"
+            aria-label={t('settings.sidebarLabel')}
         >
             <hr
                 tabIndex={0}
                 aria-orientation="vertical"
-                aria-label="Resize settings"
+                aria-label={t('settings.resize')}
                 aria-valuenow={width}
                 aria-valuemin={SIDEBAR_MIN_WIDTH}
                 aria-valuemax={SIDEBAR_MAX_WIDTH}

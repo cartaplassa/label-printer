@@ -7,6 +7,7 @@ import {
     type SubmitEventHandler,
     useState,
 } from 'react';
+import { useTranslate } from '@/i18n/use-translate';
 import {
     LABEL_PRESET_NAME_MAX_LENGTH,
     useBarcode,
@@ -25,6 +26,7 @@ export function LabelPresetForm({ className, ...rest }: LabelPresetFormProps) {
     const text = useText();
     const barcode = useBarcode();
     const { savePreset } = useLabelPresetActions();
+    const t = useTranslate();
     const trimmedName = name.trim();
 
     const handleSubmit: SubmitEventHandler<HTMLFormElement> = (event) => {
@@ -42,9 +44,9 @@ export function LabelPresetForm({ className, ...rest }: LabelPresetFormProps) {
             {...rest}
         >
             <Input
-                aria-label="Label preset name"
+                aria-label={t('presets.label.name')}
                 className="flex-1"
-                placeholder="Label name"
+                placeholder={t('presets.label.namePlaceholder')}
                 maxLength={LABEL_PRESET_NAME_MAX_LENGTH}
                 value={name}
                 onChange={(event) => setName(event.target.value)}
@@ -52,8 +54,8 @@ export function LabelPresetForm({ className, ...rest }: LabelPresetFormProps) {
             <Button
                 type="submit"
                 disabled={!trimmedName}
-                aria-label="Save label preset"
-                title="Save label preset"
+                aria-label={t('presets.label.save')}
+                title={t('presets.label.save')}
             >
                 <Save />
             </Button>

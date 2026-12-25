@@ -2,6 +2,7 @@ import { Alert } from '@label-printer/ui-kit/alert';
 import { Column } from '@label-printer/ui-kit/column';
 import { cn } from '@label-printer/ui-kit/lib/cn';
 import { Row } from '@label-printer/ui-kit/row';
+import { useTranslate } from '@/i18n/use-translate';
 import {
     type ComponentPropsWithRef,
     useEffect,
@@ -55,12 +56,13 @@ export function ImportExport({
     const exportLabelId = useId();
     const importError = useTimedError();
     const exportError = useTimedError();
+    const t = useTranslate();
 
     return (
         <div className={cn('flex flex-col gap-2', className)} {...rest}>
             <div className="flex flex-row flex-wrap gap-4 pl-4">
                 <Row className="flex-1 gap-4">
-                    <span id={importLabelId}>{'Import'}</span>
+                    <span id={importLabelId}>{t('importExport.import')}</span>
                     <ImportButton
                         aria-labelledby={importLabelId}
                         className="flex-1"
@@ -75,7 +77,7 @@ export function ImportExport({
                     />
                 </Row>
                 <Row className="flex-1 gap-4">
-                    <span id={exportLabelId}>{'Export'}</span>
+                    <span id={exportLabelId}>{t('importExport.export')}</span>
                     <ExportButton
                         aria-labelledby={exportLabelId}
                         className="flex-1"
@@ -93,20 +95,30 @@ export function ImportExport({
             <Column>
                 <Alert.Collapse open={importError.open}>
                     <Alert.Root variant="error">
-                        <Alert.Title>{'Import failed'}</Alert.Title>
+                        <Alert.Title>
+                            {t('importExport.importFailedTitle')}
+                        </Alert.Title>
                         <Alert.Description>
-                            {'Could not import. Check the console for details.'}
+                            {t('importExport.importFailedDescription')}
                         </Alert.Description>
-                        <Alert.CloseButton onClick={importError.dismiss} />
+                        <Alert.CloseButton
+                            onClick={importError.dismiss}
+                            aria-label={t('common.close')}
+                        />
                     </Alert.Root>
                 </Alert.Collapse>
                 <Alert.Collapse open={exportError.open}>
                     <Alert.Root variant="error">
-                        <Alert.Title>{'Export failed'}</Alert.Title>
+                        <Alert.Title>
+                            {t('importExport.exportFailedTitle')}
+                        </Alert.Title>
                         <Alert.Description>
-                            {'Could not export. Check the console for details.'}
+                            {t('importExport.exportFailedDescription')}
                         </Alert.Description>
-                        <Alert.CloseButton onClick={exportError.dismiss} />
+                        <Alert.CloseButton
+                            onClick={exportError.dismiss}
+                            aria-label={t('common.close')}
+                        />
                     </Alert.Root>
                 </Alert.Collapse>
             </Column>

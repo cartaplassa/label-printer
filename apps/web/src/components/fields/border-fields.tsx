@@ -10,6 +10,7 @@ import {
     type LabelConfig,
 } from '@/domain/config';
 import { cn } from '@label-printer/ui-kit/lib/cn';
+import { useTranslate } from '@/i18n/use-translate';
 
 export interface BorderFieldsProps {
     label: LabelConfig;
@@ -19,10 +20,11 @@ export interface BorderFieldsProps {
 export function BorderFields({ label, onChange }: BorderFieldsProps) {
     const borderColorPickerId = useId();
     const borderStyleSelectId = useId();
+    const t = useTranslate();
     return (
         <>
             <NumberSetter
-                label="Border"
+                label={t('fields.border')}
                 unit="pt"
                 value={label.borderWidth}
                 setValue={(borderWidth) => onChange({ borderWidth })}
@@ -31,10 +33,17 @@ export function BorderFields({ label, onChange }: BorderFieldsProps) {
             />
             <Row className="flex-wrap justify-between">
                 <Row>
-                    <label htmlFor={borderColorPickerId}>Color</label>
+                    <label htmlFor={borderColorPickerId}>
+                        {t('fields.color')}
+                    </label>
                     <ColorPicker.Preset
                         id={borderColorPickerId}
                         withAlpha
+                        sampleColorLabel={t('fields.sampleColor')}
+                        colorInputLabel={t('fields.colorAlpha')}
+                        triggerLabel={t('fields.selectColor', {
+                            color: label.borderColor,
+                        })}
                         value={label.borderColor}
                         onValueChange={(borderColor: string) =>
                             onChange({ borderColor })
@@ -42,7 +51,9 @@ export function BorderFields({ label, onChange }: BorderFieldsProps) {
                     />
                 </Row>
                 <Row className="grow max-w-50">
-                    <label htmlFor={borderStyleSelectId}>Style</label>
+                    <label htmlFor={borderStyleSelectId}>
+                        {t('fields.style')}
+                    </label>
                     <Select.Root
                         value={label.borderStyle}
                         onValueChange={(borderStyle: string | null) =>

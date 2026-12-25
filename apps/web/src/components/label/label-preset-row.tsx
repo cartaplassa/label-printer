@@ -15,6 +15,7 @@ import {
     useEffect,
     useState,
 } from 'react';
+import { useTranslate } from '@/i18n/use-translate';
 import {
     LABEL_PRESET_NAME_MAX_LENGTH,
     type LabelPreset,
@@ -40,6 +41,7 @@ export function LabelPresetRow({
     const { applyLabelPreset } = useConfigActions();
     const { renamePreset } = useLabelPresetActions();
     const trimmedName = name.trim();
+    const t = useTranslate();
 
     useEffect(() => {
         if (!isEditMode) setIsRenaming(false);
@@ -67,7 +69,7 @@ export function LabelPresetRow({
         return (
             <form onSubmit={handleRename} className="flex items-center gap-1">
                 <Input
-                    aria-label="Label preset name"
+                    aria-label={t('presets.label.name')}
                     className="h-7 text-sm"
                     maxLength={LABEL_PRESET_NAME_MAX_LENGTH}
                     value={name}
@@ -80,8 +82,8 @@ export function LabelPresetRow({
                 <Button
                     type="submit"
                     disabled={!trimmedName}
-                    aria-label="Apply rename"
-                    title="Apply rename"
+                    aria-label={t('presets.applyRename')}
+                    title={t('presets.applyRename')}
                 >
                     <Check />
                 </Button>
@@ -89,8 +91,8 @@ export function LabelPresetRow({
                     type="button"
                     variant="outline"
                     onClick={cancelRenaming}
-                    aria-label="Cancel rename"
-                    title="Cancel rename"
+                    aria-label={t('presets.cancelRename')}
+                    title={t('presets.cancelRename')}
                 >
                     <X />
                 </Button>
@@ -106,16 +108,19 @@ export function LabelPresetRow({
                     variant={isSelected ? 'default' : 'outline'}
                     onClick={() => onToggleSelected(preset.id)}
                     aria-pressed={isSelected}
-                    aria-label={`${isSelected ? 'Deselect' : 'Select'} ${preset.name}`}
-                    title={isSelected ? 'Deselect' : 'Select'}
+                    aria-label={t(
+                        isSelected ? 'presets.deselect' : 'presets.select',
+                        { name: preset.name },
+                    )}
+                    title={t(isSelected ? 'common.deselect' : 'common.select')}
                 >
                     {isSelected ? <SquareCheck /> : <Square />}
                 </Button>
                 <Button
                     variant="outline"
                     onClick={startRenaming}
-                    aria-label={`Rename ${preset.name}`}
-                    title="Rename label preset"
+                    aria-label={t('presets.rename', { name: preset.name })}
+                    title={t('presets.label.renameTitle')}
                 >
                     <Pencil />
                 </Button>
@@ -137,8 +142,8 @@ export function LabelPresetRow({
                             barcode: preset.barcode,
                         })
                     }
-                    aria-label={`Apply ${preset.name}`}
-                    title="Apply label preset"
+                    aria-label={t('presets.apply', { name: preset.name })}
+                    title={t('presets.label.applyTitle')}
                 >
                     <CornerDownLeft />
                 </Button>

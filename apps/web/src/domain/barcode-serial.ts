@@ -1,4 +1,6 @@
 import { load as loadYaml } from 'js-yaml';
+import { enTranslate } from '@/i18n/default-translate';
+import type { Translate } from '@/i18n/types';
 import {
     BARCODE_SERIAL_FORMATS,
     BARCODE_SERIAL_INPUT,
@@ -33,29 +35,27 @@ const isPrimitive = (value: unknown): value is string | number | boolean =>
     typeof value === 'number' ||
     typeof value === 'boolean';
 
-const toValue = (value: unknown, index: number): string => {
+const toValue = (value: unknown, index: number, t: Translate): string => {
     if (!isPrimitive(value)) {
-        throw new Error(
-            `Item ${index + 1} must be a string, number, or boolean.`,
-        );
+        throw new Error(t('errors.serial.itemType', { index: index + 1 }));
     }
     return String(value);
 };
 
-const parseJsonValues = (input: string): string[] => {
+const parseJsonValues = (input: string, t: Translate): string[] => {
     const parsed: unknown = JSON.parse(input);
     if (!Array.isArray(parsed)) {
-        throw new Error('JSON input must be a top-level array.');
+        throw new Error(t('errors.serial.jsonTopLevel'));
     }
-    return parsed.map((value, index) => toValue(value, index));
+    return parsed.map((value, index) => toValue(value, index, t));
 };
 
-const parseYamlValues = (input: string): string[] => {
+const parseYamlValues = (input: string, t: Translate): string[] => {
     const parsed: unknown = loadYaml(input);
     if (!Array.isArray(parsed)) {
-        throw new Error('YAML input must be a top-level list.');
+        throw new Error(t('errors.serial.yamlTopLevel'));
     }
-    return parsed.map((value, index) => toValue(value, index));
+    return parsed.map((value, index) => toValue(value, index, t));
 };
 
 const parseCsvLine = (line: string, delimiter: string): string[] => {
@@ -101,7 +101,7 @@ const detectCsvDelimiter = (input: string): string => {
     return tabs > commas ? '\t' : ',';
 };
 
-const parseCsvValues = (input: string): string[] => {
+const parseCsvValues = (input: string, t: Translate): string[] => {
     const delimiter = detectCsvDelimiter(input);
     const rows = input
         .split(/\r?\n/)
@@ -109,17 +109,13 @@ const parseCsvValues = (input: string): string[] => {
         .map((line) => parseCsvLine(line, delimiter));
 
     if (rows.length === 0) {
-        throw new Error(
-            'CSV input must include a header row and at least one value.',
-        );
+        throw new Error(t('errors.serial.csvHeader'));
     }
 
     rows.forEach((row, index) => {
         const extra = row.slice(1).some((cell) => cell.trim() !== '');
         if (extra) {
-            throw new Error(
-                `CSV row ${index + 1} has more than one column. Use a single-column CSV.`,
-            );
+            throw new Error(t('errors.serial.csvColumn', { index: index + 1 }));
         }
     });
 
@@ -143,9 +139,10 @@ const detectFormat = (input: string): Exclude<BarcodeSerialFormat, 'auto'> => {
 export function parseSerialInput(
     input: string,
     format: BarcodeSerialFormat,
+    t: Translate = enTranslate,
 ): SerialParseResult {
     if (!input.trim()) {
-        return { values: [], error: 'Enter serial data to encode.' };
+        return { values: [], error: t('errors.serial.empty') };
     }
 
     const resolved = format === 'auto' ? detectFormat(input) : format;
@@ -153,21 +150,21 @@ export function parseSerialInput(
     try {
         const values =
             resolved === 'json'
-                ? parseJsonValues(input)
+                ? parseJsonValues(input, t)
                 : resolved === 'yaml'
-                  ? parseYamlValues(input)
+                  ? parseYamlValues(input, t)
                   : resolved === 'csv'
-                    ? parseCsvValues(input)
+                    ? parseCsvValues(input, t)
                     : parseLineValues(input);
 
         if (values.length === 0) {
-            return { values: [], error: 'No serial values found.' };
+            return { values: [], error: t('errors.serial.noValues') };
         }
 
         return { values };
     } catch (error) {
         const message =
-            error instanceof Error ? error.message : 'Invalid serial data.';
+            error instanceof Error ? error.message : t('errors.serial.invalid');
         return { values: [], error: message };
     }
 }

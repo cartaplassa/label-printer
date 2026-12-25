@@ -12,6 +12,7 @@ import { NumberSetter } from '@/components/number-setter';
 import { Row } from '@label-printer/ui-kit/row';
 import { Button } from '@label-printer/ui-kit/button';
 import { Select } from '@label-printer/ui-kit/select';
+import { useTranslate } from '@/i18n/use-translate';
 import {
     FONT_FALLBACK,
     FONT_FAMILIES,
@@ -30,6 +31,7 @@ export function TextFields({ value: text, onChange }: TextFieldsProps) {
     const fontFamilySelectId = useId();
     const colorSelectorId = useId();
     const wrapToggleId = useId();
+    const t = useTranslate();
 
     return (
         <>
@@ -40,7 +42,9 @@ export function TextFields({ value: text, onChange }: TextFieldsProps) {
             />
             <Row className="flex-wrap justify-between">
                 <Row>
-                    <label htmlFor={fontFamilySelectId}>Font</label>
+                    <label htmlFor={fontFamilySelectId}>
+                        {t('fields.font')}
+                    </label>
                     <Select.Root
                         value={text.fontFamily}
                         onValueChange={(fontFamily: string | null) =>
@@ -68,6 +72,9 @@ export function TextFields({ value: text, onChange }: TextFieldsProps) {
                     <Button
                         variant={text.align === 'left' ? 'default' : 'outline'}
                         onClick={() => onChange({ align: 'left' })}
+                        aria-label={t('fields.alignLeft')}
+                        title={t('fields.alignLeft')}
+                        aria-pressed={text.align === 'left'}
                     >
                         <AlignLeft />
                     </Button>
@@ -76,12 +83,18 @@ export function TextFields({ value: text, onChange }: TextFieldsProps) {
                             text.align === 'center' ? 'default' : 'outline'
                         }
                         onClick={() => onChange({ align: 'center' })}
+                        aria-label={t('fields.alignCenter')}
+                        title={t('fields.alignCenter')}
+                        aria-pressed={text.align === 'center'}
                     >
                         <AlignCenter />
                     </Button>
                     <Button
                         variant={text.align === 'right' ? 'default' : 'outline'}
                         onClick={() => onChange({ align: 'right' })}
+                        aria-label={t('fields.alignRight')}
+                        title={t('fields.alignRight')}
+                        aria-pressed={text.align === 'right'}
                     >
                         <AlignRight />
                     </Button>
@@ -89,26 +102,36 @@ export function TextFields({ value: text, onChange }: TextFieldsProps) {
             </Row>
             <Row className="justify-between flex-wrap">
                 <Row>
-                    <label htmlFor={colorSelectorId}>Text&nbsp;color</label>
+                    <label htmlFor={colorSelectorId}>
+                        {t('fields.textColor')}
+                    </label>
                     <ColorPicker.Preset
                         id={colorSelectorId}
                         withAlpha
+                        sampleColorLabel={t('fields.sampleColor')}
+                        colorInputLabel={t('fields.colorAlpha')}
+                        triggerLabel={t('fields.selectColor', {
+                            color: text.color,
+                        })}
                         value={text.color}
                         onValueChange={(color: string) => onChange({ color })}
                     />
                 </Row>
                 <Row>
-                    <label htmlFor={wrapToggleId}>Wrap</label>
+                    <label htmlFor={wrapToggleId}>{t('fields.wrap')}</label>
                     <Button
                         id={wrapToggleId}
                         onClick={() => onChange({ wrap: !text.wrap })}
+                        aria-label={t('fields.wrap')}
+                        title={t('fields.wrap')}
+                        aria-pressed={text.wrap}
                     >
                         {text.wrap ? <WrapText /> : <AlignJustify />}
                     </Button>
                 </Row>
             </Row>
             <NumberSetter
-                label="Font size"
+                label={t('fields.fontSize')}
                 unit="pt"
                 value={text.size}
                 setValue={(size) => onChange({ size })}
@@ -118,7 +141,7 @@ export function TextFields({ value: text, onChange }: TextFieldsProps) {
             <NumberSetter
                 value={text.fontWeight}
                 setValue={(fontWeight) => onChange({ fontWeight })}
-                label="Weight"
+                label={t('fields.weight')}
                 step={50}
                 min={FONTS[text.fontFamily ?? FONT_FALLBACK].minWeight}
                 max={FONTS[text.fontFamily ?? FONT_FALLBACK].maxWeight}
@@ -126,7 +149,7 @@ export function TextFields({ value: text, onChange }: TextFieldsProps) {
             <NumberSetter
                 value={text.lineHeight}
                 setValue={(lineHeight) => onChange({ lineHeight })}
-                label="Line height"
+                label={t('fields.lineHeight')}
                 step={0.05}
                 min={0.9}
                 max={2}
@@ -135,7 +158,7 @@ export function TextFields({ value: text, onChange }: TextFieldsProps) {
                 value={text.letterSpacing}
                 setValue={(letterSpacing) => onChange({ letterSpacing })}
                 unit="em"
-                label="Spacing"
+                label={t('fields.spacing')}
                 step={0.01}
                 min={-0.3}
                 max={1}

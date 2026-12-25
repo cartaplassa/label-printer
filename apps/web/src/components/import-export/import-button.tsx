@@ -1,3 +1,4 @@
+import { useTranslate } from '@/i18n/use-translate';
 import { Button } from '@label-printer/ui-kit/button';
 import { cn } from '@label-printer/ui-kit/lib/cn';
 import { Check, ClipboardPaste, Upload } from 'lucide-react';
@@ -27,6 +28,7 @@ export function ImportButton({
     const [pasted, setPasted] = useState(false);
     const [uploaded, setUploaded] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const t = useTranslate();
 
     useEffect(() => {
         if (!pasted) return;
@@ -42,7 +44,7 @@ export function ImportButton({
 
     const handlePaste = async () => {
         if (!navigator.clipboard) {
-            onError?.(new Error('Clipboard is not available'));
+            onError?.(new Error(t('errors.clipboardUnavailable')));
             return;
         }
         try {
@@ -91,10 +93,14 @@ export function ImportButton({
                 variant="outline"
                 onClick={handlePaste}
                 disabled={pasted || disabled}
-                aria-label="Paste JSON from clipboard"
+                aria-label={t('importExport.pasteJson')}
             >
                 {pasted ? <Check /> : <ClipboardPaste />}
-                <span>{pasted ? 'Pasted' : 'Paste'}</span>
+                <span>
+                    {pasted
+                        ? t('importExport.pasted')
+                        : t('importExport.paste')}
+                </span>
             </Button>
             <Button
                 type="button"
@@ -102,10 +108,14 @@ export function ImportButton({
                 variant="outline"
                 onClick={handleUploadClick}
                 disabled={uploaded || disabled}
-                aria-label="Upload JSON file"
+                aria-label={t('importExport.uploadJson')}
             >
                 {uploaded ? <Check /> : <Upload />}
-                <span>{uploaded ? 'Uploaded' : 'Upload'}</span>
+                <span>
+                    {uploaded
+                        ? t('importExport.uploaded')
+                        : t('importExport.upload')}
+                </span>
             </Button>
         </div>
     );

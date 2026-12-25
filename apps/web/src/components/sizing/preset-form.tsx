@@ -7,6 +7,7 @@ import {
     type SubmitEventHandler,
     useState,
 } from 'react';
+import { useTranslate } from '@/i18n/use-translate';
 import { PRESET_NAME_MAX_LENGTH, usePresetActions, useSheet } from '@/store';
 
 type PresetFormProps = Omit<ComponentPropsWithRef<'form'>, 'children'>;
@@ -16,6 +17,7 @@ export function PresetForm({ className, ...rest }: PresetFormProps) {
     const sheet = useSheet();
     const { savePreset } = usePresetActions();
     const trimmedName = name.trim();
+    const t = useTranslate();
 
     const handleSubmit: SubmitEventHandler<HTMLFormElement> = (event) => {
         event.preventDefault();
@@ -32,9 +34,9 @@ export function PresetForm({ className, ...rest }: PresetFormProps) {
             {...rest}
         >
             <Input
-                aria-label="Preset name"
+                aria-label={t('presets.sheet.name')}
                 className="flex-1"
-                placeholder="Preset name"
+                placeholder={t('presets.sheet.name')}
                 maxLength={PRESET_NAME_MAX_LENGTH}
                 value={name}
                 onChange={(event) => setName(event.target.value)}
@@ -42,8 +44,8 @@ export function PresetForm({ className, ...rest }: PresetFormProps) {
             <Button
                 type="submit"
                 disabled={!trimmedName}
-                aria-label="Save preset"
-                title="Save preset"
+                aria-label={t('presets.sheet.save')}
+                title={t('presets.sheet.save')}
             >
                 <Save />
             </Button>

@@ -1,9 +1,14 @@
 import { Printer } from 'lucide-react';
 import { Button } from '@label-printer/ui-kit/button';
+import { useTranslate } from '@/i18n/use-translate';
 
 const PrintButton = () => {
+    const t = useTranslate();
+
     return (
         <Button
+            aria-label={t('common.print')}
+            title={t('common.print')}
             onClick={() => {
                 const printableArea = document.getElementById('PRINTAREA');
                 const rootStyle = window.getComputedStyle(

@@ -9,7 +9,6 @@ import { Input } from '@label-printer/ui-kit/input';
 import { Select } from '@label-printer/ui-kit/select';
 import {
     BARCODE_TYPES,
-    BARCODES,
     generateBarcodeDataUrl,
     isBarcodeType,
 } from '@/domain/barcode';
@@ -22,11 +21,11 @@ import {
     BARCODE_HEIGHT_MAX,
     BARCODE_MODES,
     BARCODE_SERIAL_FORMATS,
-    BARCODE_SERIAL_INPUT,
     type BarcodeConfig,
     isBarcodeMode,
 } from '@/domain/config';
-import { capitalize } from '@/lib/capitalize';
+import { barcodeModeKey, barcodeTypeKey, serialFormatKey } from '@/i18n/keys';
+import { useTranslate } from '@/i18n/use-translate';
 import { Alert } from '@label-printer/ui-kit/alert';
 
 export interface BarcodeFieldsProps {
@@ -47,24 +46,27 @@ export function BarcodeFields({
 
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [clipboardError, setClipboardError] = useState<string | null>(null);
+    const t = useTranslate();
 
     const repeatResult = useMemo(
-        () => generateBarcodeDataUrl(barcode),
-        [barcode],
+        () => generateBarcodeDataUrl(barcode, t),
+        [barcode, t],
     );
     const serialResult = useMemo(
-        () => parseSerialInput(barcode.serialInput, barcode.serialFormat),
-        [barcode.serialInput, barcode.serialFormat],
+        () => parseSerialInput(barcode.serialInput, barcode.serialFormat, t),
+        [barcode.serialInput, barcode.serialFormat, t],
     );
     const serialPreviewError = useMemo(() => {
         if (barcode.mode !== 'serial' || serialResult.values.length === 0)
             return undefined;
         const firstBad = serialResult.values.find((value) =>
-            Boolean(generateBarcodeDataUrl({ ...barcode, data: value }).error),
+            Boolean(
+                generateBarcodeDataUrl({ ...barcode, data: value }, t).error,
+            ),
         );
         if (!firstBad) return undefined;
-        return generateBarcodeDataUrl({ ...barcode, data: firstBad }).error;
-    }, [barcode, serialResult.values]);
+        return generateBarcodeDataUrl({ ...barcode, data: firstBad }, t).error;
+    }, [barcode, serialResult.values, t]);
 
     const activeError =
         barcode.mode === 'repeat'
@@ -92,16 +94,14 @@ export function BarcodeFields({
             onChange({ serialInput: text });
             setClipboardError(null);
         } catch {
-            setClipboardError(
-                'Could not read clipboard. Paste into the textarea instead.',
-            );
+            setClipboardError(t('fields.clipboardErrorDescription'));
         }
     };
 
     return (
         <>
             <Row>
-                <label htmlFor={barcodeModeSelectId}>Mode</label>
+                <label htmlFor={barcodeModeSelectId}>{t('fields.mode')}</label>
                 <Select.Root
                     value={barcode.mode}
                     onValueChange={(value: string | null) => {
@@ -113,13 +113,15 @@ export function BarcodeFields({
                         id={barcodeModeSelectId}
                         className="w-full grow"
                     >
-                        <Select.Value>{capitalize(barcode.mode)}</Select.Value>
+                        <Select.Value>
+                            {t(barcodeModeKey(barcode.mode))}
+                        </Select.Value>
                     </Select.Trigger>
                     <Select.Content>
                         <Select.Group>
                             {BARCODE_MODES.map((mode) => (
                                 <Select.Item key={mode} value={mode}>
-                                    {capitalize(mode)}
+                                    {t(barcodeModeKey(mode))}
                                 </Select.Item>
                             ))}
                         </Select.Group>
@@ -131,14 +133,14 @@ export function BarcodeFields({
                 <Textarea
                     value={barcode.data}
                     onChange={(event) => onChange({ data: event.target.value })}
-                    placeholder="Barcode value"
+                    placeholder={t('fields.barcodeValue')}
                     maxHeight={160}
                 />
             ) : (
                 <>
                     <Row>
                         <label htmlFor={barcodeSerialFormatSelectId}>
-                            Format
+                            {t('fields.format')}
                         </label>
                         <Select.Root
                             value={barcode.serialFormat}
@@ -155,11 +157,12 @@ export function BarcodeFields({
                                 className="w-full grow"
                             >
                                 <Select.Value>
-                                    {
-                                        BARCODE_SERIAL_INPUT[
-                                            barcode.serialFormat
-                                        ].label
-                                    }
+                                    {t(
+                                        serialFormatKey(
+                                            barcode.serialFormat,
+                                            'label',
+                                        ),
+                                    )}
                                 </Select.Value>
                             </Select.Trigger>
                             <Select.Content>
@@ -169,7 +172,12 @@ export function BarcodeFields({
                                             value={format}
                                             key={format}
                                         >
-                                            {BARCODE_SERIAL_INPUT[format].label}
+                                            {t(
+                                                serialFormatKey(
+                                                    format,
+                                                    'label',
+                                                ),
+                                            )}
                                         </Select.Item>
                                     ))}
                                 </Select.Group>
@@ -181,10 +189,12 @@ export function BarcodeFields({
                         onChange={(event) =>
                             onChange({ serialInput: event.target.value })
                         }
-                        placeholder={
-                            BARCODE_SERIAL_INPUT[barcode.serialFormat]
-                                .placeholder
-                        }
+                        placeholder={t(
+                            serialFormatKey(
+                                barcode.serialFormat,
+                                'placeholder',
+                            ),
+                        )}
                         maxHeight={160}
                     />
                     <Row className="justify-between">
@@ -202,7 +212,7 @@ export function BarcodeFields({
                                 onClick={() => fileInputRef.current?.click()}
                             >
                                 <Upload />
-                                Load file
+                                {t('fields.loadFile')}
                             </Button>
                             <Button
                                 type="button"
@@ -210,18 +220,22 @@ export function BarcodeFields({
                                 onClick={handlePaste}
                             >
                                 <ClipboardPaste />
-                                Paste
+                                {t('fields.paste')}
                             </Button>
                         </div>
                         <p className="text-sm text-muted-foreground">
                             {serialResult.values.length > 0
-                                ? `${serialResult.values.length} value${serialResult.values.length === 1 ? '' : 's'}`
-                                : 'No values'}
+                                ? t('fields.values', {
+                                      count: serialResult.values.length,
+                                  })
+                                : t('fields.noValues')}
                         </p>
                     </Row>
                     {clipboardError ? (
                         <Alert.Root>
-                            <Alert.Title>{'Clipboard error'}</Alert.Title>
+                            <Alert.Title>
+                                {t('fields.clipboardErrorTitle')}
+                            </Alert.Title>
                             <Alert.Description>
                                 {clipboardError}
                             </Alert.Description>
@@ -236,7 +250,7 @@ export function BarcodeFields({
                 </Alert.Root>
             ) : null}
             <Row>
-                <label htmlFor={barcodeTypeSelectId}>Type</label>
+                <label htmlFor={barcodeTypeSelectId}>{t('fields.type')}</label>
                 <Select.Root
                     value={barcode.type}
                     onValueChange={(value: string | null) => {
@@ -249,14 +263,14 @@ export function BarcodeFields({
                         className="w-full grow"
                     >
                         <Select.Value>
-                            {BARCODES[barcode.type].label}
+                            {t(barcodeTypeKey(barcode.type))}
                         </Select.Value>
                     </Select.Trigger>
                     <Select.Content>
                         <Select.Group>
                             {BARCODE_TYPES.map((type) => (
                                 <Select.Item key={type} value={type}>
-                                    {BARCODES[type].label}
+                                    {t(barcodeTypeKey(type))}
                                 </Select.Item>
                             ))}
                         </Select.Group>
@@ -265,28 +279,40 @@ export function BarcodeFields({
             </Row>
             <Row className="justify-between flex-wrap">
                 <Row>
-                    <label htmlFor={includeTextToggleId}>Show text</label>
+                    <label htmlFor={includeTextToggleId}>
+                        {t('fields.showText')}
+                    </label>
                     <Button
                         id={includeTextToggleId}
                         onClick={() =>
                             onChange({ includeText: !barcode.includeText })
                         }
+                        aria-label={t('fields.showText')}
+                        title={t('fields.showText')}
+                        aria-pressed={barcode.includeText}
                     >
                         {barcode.includeText ? <Pencil /> : <PencilOff />}
                     </Button>
                 </Row>
                 <Row>
-                    <label htmlFor={textColorPickerId}>Text&nbsp;color</label>
+                    <label htmlFor={textColorPickerId}>
+                        {t('fields.textColor')}
+                    </label>
                     <ColorPicker.Preset
                         id={textColorPickerId}
                         disabled={!barcode.includeText}
+                        sampleColorLabel={t('fields.sampleColor')}
+                        colorInputLabel={t('fields.colorAlpha')}
+                        triggerLabel={t('fields.selectColor', {
+                            color: barcode.textColor,
+                        })}
                         value={barcode.textColor}
                         onValueChange={(textColor) => onChange({ textColor })}
                     />
                 </Row>
             </Row>
             <NumberSetter
-                label="Bar height"
+                label={t('fields.barHeight')}
                 value={barcode.height}
                 setValue={(height) => onChange({ height })}
                 min={1}
@@ -294,9 +320,16 @@ export function BarcodeFields({
                 step={1}
             />
             <Row>
-                <label htmlFor={barsColorPickerId}>Bars color</label>
+                <label htmlFor={barsColorPickerId}>
+                    {t('fields.barsColor')}
+                </label>
                 <ColorPicker.Preset
                     id={barsColorPickerId}
+                    sampleColorLabel={t('fields.sampleColor')}
+                    colorInputLabel={t('fields.colorAlpha')}
+                    triggerLabel={t('fields.selectColor', {
+                        color: barcode.color,
+                    })}
                     value={barcode.color}
                     onValueChange={(color) => onChange({ color })}
                 />

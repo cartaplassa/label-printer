@@ -1,3 +1,5 @@
+import { enTranslate } from '@/i18n/default-translate';
+import type { Translate } from '@/i18n/types';
 import { getBarcodeValues } from './barcode-serial';
 import type {
     BarcodeConfig,
@@ -138,7 +140,8 @@ export function countQueueCells(items: ReadonlyArray<QueueItem>): number {
             item.content.type === 'barcode' &&
             item.content.barcode.mode === 'serial'
         ) {
-            total += getBarcodeSerialValues(item.content.barcode).length * amount;
+            total +=
+                getBarcodeSerialValues(item.content.barcode).length * amount;
         } else {
             total += amount;
         }
@@ -147,7 +150,10 @@ export function countQueueCells(items: ReadonlyArray<QueueItem>): number {
     return total;
 }
 
-export function getQueueItemPreviewContent(item: QueueItem): {
+export function getQueueItemPreviewContent(
+    item: QueueItem,
+    t: Translate = enTranslate,
+): {
     content: QueueContent;
     hint?: string;
 } {
@@ -160,8 +166,13 @@ export function getQueueItemPreviewContent(item: QueueItem): {
         const total = values.length * amount;
         const hint =
             values.length > 0
-                ? `${values.length} × ${amount} = ${total}\xA0label${total === 1 ? '' : 's'}`
-                : 'no labels';
+                ? t('queue.preview.serial', {
+                      amount,
+                      count: total,
+                      total,
+                      values: values.length,
+                  })
+                : t('queue.preview.serialEmpty');
         return {
             content: {
                 type: 'barcode',
@@ -179,10 +190,8 @@ export function getQueueItemPreviewContent(item: QueueItem): {
     return {
         content: item.content,
         hint:
-            amount > 1
-                ? `${amount}\xA0labels`
-                : amount === 1
-                  ? '1\xA0label'
-                  : undefined,
+            amount >= 1
+                ? t('queue.preview.labels', { count: amount })
+                : undefined,
     };
 }

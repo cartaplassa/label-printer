@@ -6,6 +6,7 @@ import { Row } from '@label-printer/ui-kit/row';
 import { Option, Schema } from 'effect';
 import { ListChecks, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslate } from '@/i18n/use-translate';
 import { makeTransfer, parsePresetsTransfer } from '@/lib/transfer';
 import { PresetsSchema, usePresetActions, usePresets } from '@/store';
 import { ImportExport } from '../import-export/import-export';
@@ -19,6 +20,7 @@ export function PresetItem() {
     const [selectedIds, setSelectedIds] = useState<Set<string>>(
         () => new Set(),
     );
+    const t = useTranslate();
 
     const startEdit = () => {
         setSelectedIds(new Set());
@@ -48,13 +50,16 @@ export function PresetItem() {
         const rawPresets = parsePresetsTransfer('sheet', data);
         const parsed = Schema.decodeUnknownOption(PresetsSchema)(rawPresets);
         if (Option.isNone(parsed) || parsed.value.length === 0) {
-            throw new Error('No valid presets found in import data');
+            throw new Error(t('errors.noSheetPresets'));
         }
         importPresets([...parsed.value]);
     };
 
     return (
-        <Accordion.ItemPreset value="saved-presets" title="Saved presets">
+        <Accordion.ItemPreset
+            value="saved-presets"
+            title={t('sizing.savedPresets')}
+        >
             {isEditMode ? (
                 <Row>
                     <Button
@@ -64,7 +69,7 @@ export function PresetItem() {
                         onClick={handleRemoveSelected}
                     >
                         <Trash2 />
-                        {'Remove'}
+                        {t('common.remove')}
                     </Button>
                     <Button
                         className="flex-1"
@@ -72,7 +77,7 @@ export function PresetItem() {
                         onClick={cancelEdit}
                     >
                         <X />
-                        {'Cancel'}
+                        {t('common.cancel')}
                     </Button>
                 </Row>
             ) : (
@@ -80,15 +85,15 @@ export function PresetItem() {
                     <PresetForm className="flex-1" />
                     <Button variant="outline" onClick={startEdit}>
                         <ListChecks />
-                        {'Edit'}
+                        {t('common.edit')}
                     </Button>
                 </Row>
             )}
             {presets.length === 0 ? (
                 <Alert.Root variant="info">
-                    <Alert.Title>{'No saved presets yet'}</Alert.Title>
+                    <Alert.Title>{t('presets.sheet.emptyTitle')}</Alert.Title>
                     <Alert.Description>
-                        {'Name the current sheet sizing to save it here.'}
+                        {t('presets.sheet.emptyDescription')}
                     </Alert.Description>
                 </Alert.Root>
             ) : (

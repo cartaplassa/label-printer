@@ -10,21 +10,23 @@ import {
     upca,
 } from '@bwip-js/browser';
 import type { NonEmptyArray } from 'effect/Array';
+import { enTranslate } from '@/i18n/default-translate';
+import type { Translate } from '@/i18n/types';
 import { mapOfStructs } from '@/lib/map-of-structs';
 import type { BarcodeConfig } from './config';
 
 // biome-ignore format: keep table alignment
 export const BARCODES = mapOfStructs(
-    ['name',        'label',        'encoder'   ],
-    // ---------------------------------------- //
-    ['code128',     'Code 128',     code128     ],
-    ['code39',      'Code 39',      code39      ],
-    ['ean13',       'EAN-13',       ean13       ],
-    ['upca',        'UPC-A',        upca        ],
-    ['qrcode',      'QR Code',      qrcode      ],
-    ['datamatrix',  'Data Matrix',  datamatrix  ],
-    ['pdf417',      'PDF-417',      pdf417      ],
-    ['micropdf417', 'MicroPDF417',  micropdf417 ]
+    ['name',        'encoder'   ],
+    // ------------------------ //
+    ['code128',     code128     ],
+    ['code39',      code39      ],
+    ['ean13',       ean13       ],
+    ['upca',        upca        ],
+    ['qrcode',      qrcode      ],
+    ['datamatrix',  datamatrix  ],
+    ['pdf417',      pdf417      ],
+    ['micropdf417', micropdf417 ]
 );
 
 export type BarcodeType = keyof typeof BARCODES;
@@ -42,9 +44,12 @@ export interface BarcodeResult {
     error?: string;
 }
 
-export function generateBarcodeDataUrl(barcode: BarcodeConfig): BarcodeResult {
+export function generateBarcodeDataUrl(
+    barcode: BarcodeConfig,
+    t: Translate = enTranslate,
+): BarcodeResult {
     if (!barcode.data.trim()) {
-        return { url: '', error: 'Enter data to encode.' };
+        return { url: '', error: t('errors.barcodeEmpty') };
     }
 
     try {
@@ -69,7 +74,7 @@ export function generateBarcodeDataUrl(barcode: BarcodeConfig): BarcodeResult {
                 ? error
                 : error instanceof Error
                   ? error.message
-                  : 'Invalid barcode data.';
+                  : t('errors.barcodeInvalid');
 
         return {
             url: '',

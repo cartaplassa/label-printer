@@ -19,6 +19,7 @@ import { formatLength, formatSides } from '@/domain/paper';
 import { buildPrintCss } from '@/domain/print-css';
 import { expandQueueItems, type QueueCell } from '@/domain/queue';
 import { cn, type ClassValue } from '@label-printer/ui-kit/lib/cn';
+import { useTranslate } from '@/i18n/use-translate';
 import {
     useBarcode,
     useGridLayout,
@@ -228,18 +229,31 @@ const Controls = ({
     onToggleDesktopSidebar,
 }: ControlsProps) => {
     const { zoomIn, zoomOut, resetTransform } = useControls();
+    const t = useTranslate();
 
     return (
         <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex items-start">
             <div className="flex-1" />
             <div className="pointer-events-auto flex gap-2">
-                <ControlButton onClick={() => zoomIn()}>
+                <ControlButton
+                    onClick={() => zoomIn()}
+                    aria-label={t('controls.zoomIn')}
+                    title={t('controls.zoomIn')}
+                >
                     <Plus />
                 </ControlButton>
-                <ControlButton onClick={() => zoomOut()}>
+                <ControlButton
+                    onClick={() => zoomOut()}
+                    aria-label={t('controls.zoomOut')}
+                    title={t('controls.zoomOut')}
+                >
                     <Minus />
                 </ControlButton>
-                <ControlButton onClick={() => resetTransform()}>
+                <ControlButton
+                    onClick={() => resetTransform()}
+                    aria-label={t('controls.resetZoom')}
+                    title={t('controls.resetZoom')}
+                >
                     <RotateCcw />
                 </ControlButton>
             </div>
@@ -250,13 +264,13 @@ const Controls = ({
                         className="pointer-events-auto hidden md:inline-flex"
                         aria-label={
                             desktopSidebarCollapsed
-                                ? 'Show settings sidebar'
-                                : 'Hide settings sidebar'
+                                ? t('settings.showSidebar')
+                                : t('settings.hideSidebar')
                         }
                         title={
                             desktopSidebarCollapsed
-                                ? 'Show settings sidebar'
-                                : 'Hide settings sidebar'
+                                ? t('settings.showSidebar')
+                                : t('settings.hideSidebar')
                         }
                     >
                         {desktopSidebarCollapsed ? (

@@ -14,6 +14,7 @@ import { LabelPresetItem } from '@/components/label/label-preset-item';
 import { LabelCell } from '@/components/label-cell';
 import { LabelTypeRadio } from '@/components/label-type-radio';
 import { isLabelType, LABEL_TYPES } from '@/domain/config';
+import { useTranslate } from '@/i18n/use-translate';
 import { clampAmount, getQueueItemPreviewContent } from '@/domain/queue';
 import {
     useBarcode,
@@ -39,13 +40,17 @@ export function ContentTab() {
     const mode = useQueueMode();
     const { addFromConfig } = useQueueActions();
     const [amount, setAmount] = useState(1);
+    const t = useTranslate();
 
-    const preview = getQueueItemPreviewContent({
-        id: '',
-        amount,
-        label,
-        content: { type: label.type, text, image, barcode },
-    });
+    const preview = getQueueItemPreviewContent(
+        {
+            id: '',
+            amount,
+            label,
+            content: { type: label.type, text, image, barcode },
+        },
+        t,
+    );
 
     return (
         <Column className="text-balance">
@@ -66,7 +71,7 @@ export function ContentTab() {
                                 htmlFor={queueAmountInputId}
                                 className="text-sm"
                             >
-                                Amount
+                                {t('content.amount')}
                             </label>
                             <Input
                                 id={queueAmountInputId}
@@ -91,7 +96,7 @@ export function ContentTab() {
                                     setAmount(1);
                                 }}
                             >
-                                Add to queue
+                                {t('content.addToQueue')}
                             </Button>
                         </Row>
                         <p className="text-xs text-muted-foreground pt-1">
@@ -107,7 +112,11 @@ export function ContentTab() {
                 multiple
             >
                 <LabelPresetItem />
-                <Accordion.ItemPreset value="cell" title="Cell" isGrid>
+                <Accordion.ItemPreset
+                    value="cell"
+                    title={t('content.cell')}
+                    isGrid
+                >
                     <Column className="col-span-3">
                         <BorderContent />
                     </Column>
@@ -129,7 +138,10 @@ export function ContentTab() {
                         ))}
                     </Radio.Group>
                 </Accordion.ItemPreset>
-                <Accordion.ItemPreset value="options" title="Options">
+                <Accordion.ItemPreset
+                    value="options"
+                    title={t('content.options')}
+                >
                     <Column className="px-1">
                         {(() => {
                             switch (label.type) {
@@ -140,7 +152,9 @@ export function ContentTab() {
                                 case 'text':
                                     return <TextContent />;
                                 default:
-                                    return <p>{'Wrong content type chosen'}</p>;
+                                    return (
+                                        <p>{t('content.wrongContentType')}</p>
+                                    );
                             }
                         })()}
                     </Column>

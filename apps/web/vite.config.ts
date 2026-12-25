@@ -4,15 +4,33 @@ import tailwindcss from '@tailwindcss/vite';
 import { type ManifestOptions, VitePWA } from 'vite-plugin-pwa';
 import path from 'node:path';
 
-const manifest: Partial<ManifestOptions> = {
+type LocalizedManifest = Partial<ManifestOptions> & {
+    description_localized?: Record<string, string>;
+    name_localized?: Record<string, string>;
+    short_name_localized?: Record<string, string>;
+};
+
+const manifest: LocalizedManifest = {
     background_color: 'oklch(0.216 0.006 56.043)',
     categories: ['personalization', 'productivity', 'utilities'],
     description: 'An application for printing series of labels/stickers',
+    description_localized: {
+        en: 'An application for printing series of labels/stickers',
+        ru: 'Приложение для печати серий этикеток и наклеек',
+    },
     display: 'standalone',
     name: 'Label printer',
+    name_localized: {
+        en: 'Label printer',
+        ru: 'Принтер этикеток',
+    },
     orientation: 'any',
     scope: '/label-printer/',
     short_name: 'Label printer',
+    short_name_localized: {
+        en: 'Label printer',
+        ru: 'Принтер этикеток',
+    },
     start_url: 'https://cartaplassa.github.io/label-printer/',
     theme_color: '#09090b',
     icons: [

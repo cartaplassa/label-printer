@@ -2,6 +2,8 @@ import type { ComponentPropsWithoutRef } from 'react';
 import { cn } from '@label-printer/ui-kit/lib/cn';
 import { Input } from '@label-printer/ui-kit/input';
 import { Slider } from '@label-printer/ui-kit/slider';
+import { type UnitCode, unitKey } from '@/i18n/keys';
+import { useTranslate } from '@/i18n/use-translate';
 
 interface NumberSetterProps extends ComponentPropsWithoutRef<'div'> {
     value: number;
@@ -12,7 +14,7 @@ interface NumberSetterProps extends ComponentPropsWithoutRef<'div'> {
     step?: number;
     disabled?: boolean;
     isSubgrid?: boolean;
-    unit?: string;
+    unit?: UnitCode;
 }
 
 export function NumberSetter({
@@ -28,6 +30,8 @@ export function NumberSetter({
     unit,
     ...rest
 }: NumberSetterProps) {
+    const t = useTranslate();
+
     return (
         <div
             className={cn(
@@ -41,7 +45,10 @@ export function NumberSetter({
             <span className="text-right whitespace-nowrap">
                 {label}
                 {unit ? (
-                    <span className="text-muted-foreground"> ({unit})</span>
+                    <span className="text-muted-foreground">
+                        {' '}
+                        ({t(unitKey(unit))})
+                    </span>
                 ) : null}
             </span>
             <Slider

@@ -27,6 +27,8 @@ import { LabelCell, type LabelCellProps } from '@/components/label-cell';
 import { LabelTypeRadio } from '@/components/label-type-radio';
 import { QueuePresetItem } from '@/components/queue/queue-preset-item';
 import { countQueueCells, getQueueItemPreviewContent } from '@/domain/queue';
+import { labelTypeKey } from '@/i18n/keys';
+import { useTranslate } from '@/i18n/use-translate';
 import { useOnceAlert } from '@/hooks/use-once-alert';
 import { estimateQueueSizeBytes } from '@/lib/estimate-size';
 import {
@@ -41,6 +43,7 @@ const QUEUE_SIZE_WARNING_BYTES = 1024 ** 2;
 const QUEUE_CELL_WARNING_COUNT = 1000;
 
 export function QueueTab() {
+    const t = useTranslate();
     const mode = useQueueMode();
     const items = useQueueItems();
     const itemsSizeBytes = useMemo(
@@ -86,13 +89,13 @@ export function QueueTab() {
                     variant={mode === 'regular' ? 'default' : 'outline'}
                     onClick={() => setQueueMode('regular')}
                 >
-                    {'Regular'}
+                    {t('queue.regular')}
                 </Button>
                 <Button
                     variant={mode === 'queue' ? 'default' : 'outline'}
                     onClick={() => setQueueMode('queue')}
                 >
-                    {'Queue'}
+                    {t('queue.queue')}
                 </Button>
                 {items.length > 0 ? (
                     <Button
@@ -100,7 +103,7 @@ export function QueueTab() {
                         className="ml-auto"
                         onClick={clear}
                     >
-                        {'Clear'}
+                        {t('common.clear')}
                     </Button>
                 ) : null}
             </div>
@@ -111,7 +114,7 @@ export function QueueTab() {
                 multiple
             >
                 <QueuePresetItem />
-                <Accordion.ItemPreset value="queue" title="Queue">
+                <Accordion.ItemPreset value="queue" title={t('queue.queue')}>
                     {mode === 'queue' &&
                     compactQueueAlert.visible &&
                     isQueueLarge ? (
@@ -124,16 +127,18 @@ export function QueueTab() {
 
                     {mode !== 'queue' ? (
                         <Alert.Root variant="info">
-                            <Alert.Title>{'Regular mode selected'}</Alert.Title>
+                            <Alert.Title>
+                                {t('queue.regularModeSelected')}
+                            </Alert.Title>
                             <Alert.Description>
-                                {'Switch to queue mode to build a print list'}
+                                {t('queue.switchToQueueMode')}
                             </Alert.Description>
                         </Alert.Root>
                     ) : items.length === 0 ? (
                         <Alert.Root variant="info">
-                            <Alert.Title>{'Queue is empty'}</Alert.Title>
+                            <Alert.Title>{t('queue.isEmpty')}</Alert.Title>
                             <Alert.Description>
-                                {'Add a label from Content tab'}
+                                {t('queue.addFromContent')}
                             </Alert.Description>
                         </Alert.Root>
                     ) : (
@@ -178,6 +183,7 @@ function QueueItemCard({
     onMove: (id: string, overId: string) => void;
 }) {
     const inputId = useId();
+    const t = useTranslate();
 
     const item = useQueueItems()[index];
     const sheet = useSheet();
@@ -187,7 +193,7 @@ function QueueItemCard({
     const cardRef = useRef<HTMLDivElement>(null);
     if (!item) return null;
 
-    const preview = getQueueItemPreviewContent(item);
+    const preview = getQueueItemPreviewContent(item, t);
     const isDragging = dragId === item.id;
     const isOver = overId === item.id && dragId !== null && dragId !== item.id;
 
@@ -247,8 +253,8 @@ function QueueItemCard({
                             setDrag(null, null);
                             setOver(null, null);
                         }}
-                        aria-label="Drag to reorder"
-                        title="Drag to reorder"
+                        aria-label={t('queue.dragToReorder')}
+                        title={t('queue.dragToReorder')}
                     >
                         <GripVertical />
                     </Button>
@@ -256,7 +262,7 @@ function QueueItemCard({
                         #{index + 1}
                     </span>
                     <span className="text-xs rounded bg-muted px-2 py-0.5">
-                        {item.label.type}
+                        {t(labelTypeKey(item.label.type))}
                     </span>
 
                     <div className="grow" />
@@ -265,8 +271,16 @@ function QueueItemCard({
                         variant="secondary"
                         size="icon"
                         onClick={() => setEditing((v) => !v)}
-                        aria-label={editing ? 'Hide settings' : 'Edit settings'}
-                        title={editing ? 'Hide settings' : 'Edit settings'}
+                        aria-label={
+                            editing
+                                ? t('queue.hideSettings')
+                                : t('queue.editSettings')
+                        }
+                        title={
+                            editing
+                                ? t('queue.hideSettings')
+                                : t('queue.editSettings')
+                        }
                     >
                         {editing ? <ChevronsDownUp /> : <ChevronsUpDown />}
                     </Button>
@@ -275,7 +289,7 @@ function QueueItemCard({
                         variant="destructive"
                         size="icon"
                         onClick={() => actions.removeItem(item.id)}
-                        aria-label="Remove"
+                        aria-label={t('common.remove')}
                     >
                         <Trash2 />
                     </Button>
@@ -291,7 +305,7 @@ function QueueItemCard({
                     />
                     <div>
                         <div className="flex-wrap flex items-center gap-2">
-                            <label htmlFor={inputId}>Amount</label>
+                            <label htmlFor={inputId}>{t('queue.amount')}</label>
                             <Input
                                 className="w-18 h-8"
                                 type="number"
@@ -425,34 +439,42 @@ function LabelPreview({ label, content, width, height, unit }: LabelCellProps) {
     );
 }
 
-const AlertQueueIntro = ({
+function AlertQueueIntro({
     className,
     onClose,
     ...rest
-}: Alert.RootProps & { onClose?: MouseEventHandler<HTMLButtonElement> }) => (
-    <Alert.Root variant="info" className={className} {...rest}>
-        <Alert.Title>{'This is queue control tab'}</Alert.Title>
-        <Alert.Description>
-            {
-                'Content mode will fill one sheet with same labels. Queue mode will allow precise control over type and quantity of each kind of label.'
-            }
-        </Alert.Description>
-        <Alert.CloseButton onClick={onClose} />
-    </Alert.Root>
-);
+}: Alert.RootProps & { onClose?: MouseEventHandler<HTMLButtonElement> }) {
+    const t = useTranslate();
 
-const AlertKeepQueueCompact = ({
+    return (
+        <Alert.Root variant="info" className={className} {...rest}>
+            <Alert.Title>{t('queue.introTitle')}</Alert.Title>
+            <Alert.Description>{t('queue.introDescription')}</Alert.Description>
+            <Alert.CloseButton
+                onClick={onClose}
+                aria-label={t('common.close')}
+            />
+        </Alert.Root>
+    );
+}
+
+function AlertKeepQueueCompact({
     className,
     onClose,
     ...rest
-}: Alert.RootProps & { onClose?: MouseEventHandler<HTMLButtonElement> }) => (
-    <Alert.Root variant="warning" className={className} {...rest}>
-        <Alert.Title>{'Try to keep the queue compact'}</Alert.Title>
-        <Alert.Description>
-            {
-                'Inlining too many individual barcodes and images will slow down the app. Breaking up queue into smaller chunks is preferrable.'
-            }
-        </Alert.Description>
-        <Alert.CloseButton onClick={onClose} />
-    </Alert.Root>
-);
+}: Alert.RootProps & { onClose?: MouseEventHandler<HTMLButtonElement> }) {
+    const t = useTranslate();
+
+    return (
+        <Alert.Root variant="warning" className={className} {...rest}>
+            <Alert.Title>{t('queue.compactTitle')}</Alert.Title>
+            <Alert.Description>
+                {t('queue.compactDescription')}
+            </Alert.Description>
+            <Alert.CloseButton
+                onClick={onClose}
+                aria-label={t('common.close')}
+            />
+        </Alert.Root>
+    );
+}

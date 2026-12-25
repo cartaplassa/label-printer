@@ -6,6 +6,7 @@ import { Row } from '@label-printer/ui-kit/row';
 import { Option } from 'effect';
 import { ListChecks, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslate } from '@/i18n/use-translate';
 import { makeTransfer, parsePresetsTransfer } from '@/lib/transfer';
 import { useQueuePresetActions, useQueuePresets } from '@/store';
 import { normalizeQueuePreset } from '@/store/queue-presets';
@@ -20,6 +21,7 @@ export function QueuePresetItem() {
     const [selectedIds, setSelectedIds] = useState<Set<string>>(
         () => new Set(),
     );
+    const t = useTranslate();
 
     const startEdit = () => {
         setSelectedIds(new Set());
@@ -53,14 +55,17 @@ export function QueuePresetItem() {
         });
 
         if (presets.length === 0) {
-            throw new Error('No valid queue presets found in import data');
+            throw new Error(t('errors.noQueuePresets'));
         }
 
         importPresets(presets);
     };
 
     return (
-        <Accordion.ItemPreset value="saved-queues" title="Saved queues">
+        <Accordion.ItemPreset
+            value="saved-queues"
+            title={t('presets.queue.saved')}
+        >
             {isEditMode ? (
                 <Row>
                     <Button
@@ -70,7 +75,7 @@ export function QueuePresetItem() {
                         onClick={handleRemoveSelected}
                     >
                         <Trash2 />
-                        {'Remove'}
+                        {t('common.remove')}
                     </Button>
                     <Button
                         className="flex-1"
@@ -78,7 +83,7 @@ export function QueuePresetItem() {
                         onClick={cancelEdit}
                     >
                         <X />
-                        {'Cancel'}
+                        {t('common.cancel')}
                     </Button>
                 </Row>
             ) : (
@@ -86,15 +91,15 @@ export function QueuePresetItem() {
                     <QueuePresetForm className="flex-1" />
                     <Button variant="outline" onClick={startEdit}>
                         <ListChecks />
-                        {'Edit'}
+                        {t('common.edit')}
                     </Button>
                 </Row>
             )}
             {presets.length === 0 ? (
                 <Alert.Root variant="info">
-                    <Alert.Title>{'No saved queues yet'}</Alert.Title>
+                    <Alert.Title>{t('presets.queue.emptyTitle')}</Alert.Title>
                     <Alert.Description>
-                        {'Name the current queue to save it here.'}
+                        {t('presets.queue.emptyDescription')}
                     </Alert.Description>
                 </Alert.Root>
             ) : (

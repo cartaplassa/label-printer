@@ -1,21 +1,27 @@
 import { NumberSetter } from '@/components/number-setter';
 import { useConfigActions, usePaperSize, useSheet } from '@/store';
 import { Accordion } from '@label-printer/ui-kit/accordion';
+import { useTranslate } from '@/i18n/use-translate';
 
 export function SheetGapItem() {
     const { gapX, gapY, width, height } = useSheet();
     const { unit } = usePaperSize();
     const { updateSheet } = useConfigActions();
+    const t = useTranslate();
 
     return (
-        <Accordion.ItemPreset isGrid value="sheet-gap" title="Sheet gap">
+        <Accordion.ItemPreset
+            isGrid
+            value="sheet-gap"
+            title={t('sizing.sheetGap')}
+        >
             <NumberSetter
                 isSubgrid
                 value={gapX}
                 setValue={(newGapX) => updateSheet({ gapX: newGapX })}
                 max={width}
                 unit={unit}
-                label="X gap"
+                label={t('sizing.xGap')}
             />
             <NumberSetter
                 isSubgrid
@@ -23,7 +29,7 @@ export function SheetGapItem() {
                 setValue={(newGapY) => updateSheet({ gapY: newGapY })}
                 max={height}
                 unit={unit}
-                label="Y gap"
+                label={t('sizing.yGap')}
             />
         </Accordion.ItemPreset>
     );

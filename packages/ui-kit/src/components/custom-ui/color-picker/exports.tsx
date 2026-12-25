@@ -25,6 +25,7 @@ export type ColorPickerPresetProps = Omit<ColorPickerProps, 'onValueChange'> & {
     withAlpha?: boolean;
     colorInputLabel?: string;
     sampleColorLabel?: string;
+    triggerLabel?: string;
 };
 
 export const ColorPickerPreset = ({
@@ -35,6 +36,7 @@ export const ColorPickerPreset = ({
     withAlpha = false,
     colorInputLabel,
     sampleColorLabel,
+    triggerLabel,
     ...rest
 }: ColorPickerPresetProps) => {
     // A hue change on pure black has no visible effect, so the controlled
@@ -77,7 +79,11 @@ export const ColorPickerPreset = ({
             <ColorPickerControl>
                 <div className={cn('flex items-stretch gap-2', className)}>
                     <ColorPickerTrigger disabled={disabled} asChild>
-                        <Button variant="outline">
+                        <Button
+                            variant="outline"
+                            aria-label={triggerLabel}
+                            title={triggerLabel}
+                        >
                             <ColorPickerSwatchPreview />
                         </Button>
                     </ColorPickerTrigger>

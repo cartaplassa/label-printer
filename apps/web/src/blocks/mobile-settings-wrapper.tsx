@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '@label-printer/ui-kit/lib/cn';
+import { useTranslate } from '@/i18n/use-translate';
 import { SettingsContent } from './settings';
 
 const MOBILE_HANDLE_HEIGHT = 44;
@@ -17,6 +18,7 @@ export function MobileSettingsWrapper({
     onOpen,
     onClose,
 }: MobileSettingsWrapperProps) {
+    const t = useTranslate();
     const [dragTranslate, setDragTranslate] = useState<number | null>(null);
     const [panelHeight, setPanelHeight] = useState(0);
     const panelRef = useRef<HTMLDivElement>(null);
@@ -170,7 +172,7 @@ export function MobileSettingsWrapper({
                 ref={panelRef}
                 role="dialog"
                 aria-modal={open}
-                aria-label="Settings"
+                aria-label={t('settings.modalLabel')}
                 className={cn(
                     'fixed inset-x-0 bottom-0 z-50 flex flex-col',
                     'border-t border-stone-500 bg-background',
@@ -190,7 +192,7 @@ export function MobileSettingsWrapper({
                     )}
                     // biome-ignore lint/a11y/useSemanticElements: styled modal handle
                     role="separator"
-                    aria-label="Toggle settings modal"
+                    aria-label={t('settings.toggleModal')}
                     tabIndex={0}
                     aria-valuenow={Number(open)}
                     aria-valuemin={0}

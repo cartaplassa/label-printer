@@ -1,7 +1,8 @@
 import { NumberSetter } from '@/components/number-setter';
 import { paddingLimit } from '@/domain/config';
 import { SIDES } from '@/domain/paper';
-import { capitalize } from '@/lib/capitalize';
+import { sideKey } from '@/i18n/keys';
+import { useTranslate } from '@/i18n/use-translate';
 import { useConfigActions, usePaperSize, useSheet } from '@/store';
 import { Accordion } from '@label-printer/ui-kit/accordion';
 
@@ -9,11 +10,12 @@ export function SheetPaddingsItem() {
     const { paddings } = useSheet();
     const { width, height, unit } = usePaperSize();
     const { setSheetPadding } = useConfigActions();
+    const t = useTranslate();
 
     return (
         <Accordion.ItemPreset
             value="sheet-paddings"
-            title="Sheet paddings"
+            title={t('sizing.sheetPaddings')}
             isGrid
         >
             {SIDES.map((side) => (
@@ -24,7 +26,7 @@ export function SheetPaddingsItem() {
                     setValue={(newValue) => setSheetPadding(side, newValue)}
                     max={paddingLimit(side, width, height)}
                     unit={unit}
-                    label={capitalize(side)}
+                    label={t(sideKey(side))}
                 />
             ))}
         </Accordion.ItemPreset>
