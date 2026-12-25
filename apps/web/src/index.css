@@ -1,12 +1,17 @@
 @import "tailwindcss";
 @import "@label-printer/ui-kit/styles.css";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/playfair-display";
 @import "@fontsource-variable/oxanium";
+@import "@fontsource-variable/sofia-sans-semi-condensed";
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
-    font-family: "Oxanium Variable", system-ui, Avenir, Helvetica, Arial,
-        sans-serif;
+    font-family:
+        "Sofia Sans Semi Condensed Variable", system-ui, Avenir, Helvetica,
+        Arial, sans-serif;
     line-height: 1.5;
     font-weight: 400;
 
@@ -160,4 +165,3 @@ body {
         @apply font-sans;
     }
 }
-

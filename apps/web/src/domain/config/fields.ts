@@ -21,6 +21,7 @@ export const FONTS = mapOfStructs(
     ['JetBrains Mono',   "'JetBrains Mono Variable', monospace", 100,         800        ],
     ['Playfair Display', "'Playfair Display Variable', serif",   400,         900        ],
     ['Oxanium',          "'Oxanium Variable', serif",            200,         800        ],
+    ['Sofia',            "Sofia Sans Semi Condensed Variable",   100,         900        ],
     [FONT_FALLBACK,      'system-ui',                            100,         900        ],
 );
 

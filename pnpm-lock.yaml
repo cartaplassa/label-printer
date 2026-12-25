@@ -242,6 +242,9 @@ importers:
       '@fontsource-variable/playfair-display':
         specifier: ^5.3.0
         version: 5.3.1
+      '@fontsource-variable/sofia-sans-semi-condensed':
+        specifier: 5.3.1
+        version: 5.3.1
       '@label-printer/ui-kit':
         specifier: workspace:*
         version: link:../../packages/ui-kit
@@ -1205,6 +1208,9 @@ packages:
 
   '@fontsource-variable/playfair-display@5.3.1':
     resolution: {integrity: sha512-mdMgIReoDsChVlJ+HMEVLtSV0TdeMA0mCQxmMuBZhPQvJ2Cz92swOUx7L+f7tgZBj+iJF51auwTsAoItvL+ehw==}
+
+  '@fontsource-variable/sofia-sans-semi-condensed@5.3.1':
+    resolution: {integrity: sha512-GHX/uOA38yzVt+d3P3G8GJtyco6rZy/Ypz9GuULg8ZPDGX1Rbx94AeGkiK5RNVTtLEMmv2ScMtTo8kAJn030/A==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -4952,6 +4958,8 @@ snapshots:
   '@fontsource-variable/oxanium@5.3.1': {}
 
   '@fontsource-variable/playfair-display@5.3.1': {}
+
+  '@fontsource-variable/sofia-sans-semi-condensed@5.3.1': {}
 
   '@img/colour@1.1.0': {}
 
