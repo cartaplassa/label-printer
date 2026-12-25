@@ -1,1 +1,1 @@
-export { Row } from './exports';
+export { Row, type RowProps } from './exports';

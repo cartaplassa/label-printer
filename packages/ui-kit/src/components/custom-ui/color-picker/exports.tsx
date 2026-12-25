@@ -23,6 +23,8 @@ import { ColorPickerRGBAInput } from './color-picker-rgba-input';
 export type ColorPickerPresetProps = Omit<ColorPickerProps, 'onValueChange'> & {
     onValueChange?: (val: string) => void;
     withAlpha?: boolean;
+    colorInputLabel?: string;
+    sampleColorLabel?: string;
 };
 
 export const ColorPickerPreset = ({
@@ -31,6 +33,8 @@ export const ColorPickerPreset = ({
     className,
     disabled,
     withAlpha = false,
+    colorInputLabel,
+    sampleColorLabel,
     ...rest
 }: ColorPickerPresetProps) => {
     // A hue change on pure black has no visible effect, so the controlled
@@ -81,6 +85,7 @@ export const ColorPickerPreset = ({
                         <ColorPickerRGBAInput
                             disabled={disabled}
                             style={{ width: '12ch' }}
+                            aria-label={colorInputLabel}
                         />
                     ) : (
                         <ColorPickerInput channel="hex" asChild>
@@ -99,7 +104,9 @@ export const ColorPickerPreset = ({
                 </ColorPickerArea>
                 <ColorPickerView format="hsla">
                     <div className="flex items-center gap-3">
-                        <ColorPickerEyeDropperTrigger />
+                        <ColorPickerEyeDropperTrigger
+                            aria-label={sampleColorLabel}
+                        />
                         <div className="flex flex-1 flex-col gap-2.5">
                             <ColorPickerSlider
                                 channel="hue"

@@ -230,7 +230,13 @@ interface ColorPickerEyeDropperTrigger
 export const ColorPickerEyeDropperTrigger = (
     props: ColorPickerEyeDropperTrigger,
 ) => {
-    const { variant = 'outline', size = 'icon-sm', children, ...rest } = props;
+    const {
+        variant = 'outline',
+        size = 'icon-sm',
+        children,
+        'aria-label': ariaLabel = 'Sample color',
+        ...rest
+    } = props;
 
     return (
         <ArkColorPicker.EyeDropperTrigger
@@ -238,7 +244,7 @@ export const ColorPickerEyeDropperTrigger = (
             {...rest}
             asChild
         >
-            <Button aria-label="Sample color" size={size} variant={variant}>
+            <Button aria-label={ariaLabel} size={size} variant={variant}>
                 {children ?? <PipetteIcon aria-hidden="true" />}
             </Button>
         </ArkColorPicker.EyeDropperTrigger>

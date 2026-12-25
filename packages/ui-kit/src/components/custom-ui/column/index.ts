@@ -1,1 +1,1 @@
-export { Column } from './exports';
+export { Column, type ColumnProps } from './exports';
