@@ -26,7 +26,7 @@ export function ItemPreset({
 }: ItemPresetProps) {
     return (
         <AccordionItem className={cn(className)} {...props}>
-            <AccordionTrigger className="px-2 cursor-pointer">
+            <AccordionTrigger className="px-2 disabled:hover:no-underline not-disabled:cursor-pointer disabled:text-muted-foreground">
                 <b>{title}</b>
             </AccordionTrigger>
             <AccordionContent

@@ -39,11 +39,11 @@ const withThemeAndToaster: Decorator = (Story, context) => {
 
     const story =
         theme === 'dark' ? (
-            <div className="dark TESTTESTTEST">
+            <div className="dark text-foreground">
                 <Story />
             </div>
         ) : (
-            <div className="bg-white">
+            <div className="bg-white text-foreground">
                 <Story />
             </div>
         );

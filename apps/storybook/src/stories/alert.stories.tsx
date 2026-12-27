@@ -14,19 +14,8 @@ const variants = [
 
 const meta = {
     title: 'UI Kit/Alert',
-    component: Alert.Preset,
+    component: Alert.Root,
     tags: ['autodocs'],
-    args: {
-        variant: 'info',
-        title: 'Heads up',
-        description: 'This is an informational alert with a description.',
-    },
-    argTypes: {
-        variant: {
-            control: 'select',
-            options: variants,
-        },
-    },
     decorators: [
         (Story) => (
             <div className="w-96">
@@ -34,25 +23,43 @@ const meta = {
             </div>
         ),
     ],
-} satisfies Meta<typeof Alert.Preset>;
+} satisfies Meta<Alert.RootProps>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
-    render: (args) => <Alert.Preset {...args} />,
+export const Default: StoryObj<Alert.RootProps & { description?: string }> = {
+    args: {
+        variant: 'info',
+        title: 'Heads up!',
+        description: 'Something happened',
+    },
+    argTypes: {
+        variant: {
+            control: 'select',
+            options: variants,
+        },
+    },
+    render: ({ title, description, ...rest }) => (
+        <Alert.Root {...rest}>
+            {title && <Alert.Title>{title}</Alert.Title>}
+            {description && (
+                <Alert.Description>{description}</Alert.Description>
+            )}
+        </Alert.Root>
+    ),
 };
 
 export const Variants: Story = {
     render: () => (
         <div className="flex flex-col gap-3">
             {variants.map((variant) => (
-                <Alert.Preset
-                    key={variant}
-                    variant={variant}
-                    title={variant}
-                    description={`Example of the ${variant} alert variant.`}
-                />
+                <Alert.Root key={variant} variant={variant}>
+                    <Alert.Title>{variant}</Alert.Title>
+                    <Alert.Description>
+                        {`Example of the ${variant} alert variant.`}
+                    </Alert.Description>
+                </Alert.Root>
             ))}
         </div>
     ),
@@ -78,14 +85,15 @@ export const Dismissible: Story = {
 export const Composable: Story = {
     render: () => (
         <Alert.Root variant="warning">
-            <Alert.Title>Custom composition</Alert.Title>
+            <Alert.Title>{'Custom composition'}</Alert.Title>
             <Alert.Description>
-                Use Alert.Root, Alert.Title, Alert.Description and Alert.Action
-                directly for custom layouts.
+                {
+                    'Use Alert.Root, Alert.Title, Alert.Description and Alert.Action directly for custom layouts.'
+                }
             </Alert.Description>
             <Alert.Action>
                 <Button size="xs" variant="outline">
-                    Retry
+                    {'Retry'}
                 </Button>
             </Alert.Action>
         </Alert.Root>
@@ -93,6 +101,13 @@ export const Composable: Story = {
 };
 
 export const Collapse: Story = {
+    decorators: [
+        (Story) => (
+            <div className="min-h-60">
+                <Story />
+            </div>
+        ),
+    ],
     render: () => {
         const [open, setOpen] = useState(false);
         return (
@@ -101,11 +116,12 @@ export const Collapse: Story = {
                     {open ? 'Hide details' : 'Show details'}
                 </Button>
                 <Alert.Collapse open={open}>
-                    <Alert.Preset
-                        variant="info"
-                        title="Expanded details"
-                        description="Collapse animates its height when toggled."
-                    />
+                    <Alert.Root variant="info">
+                        <Alert.Title>{'Expanded details'}</Alert.Title>
+                        <Alert.Description>
+                            {'Collapse animates its height when toggled.'}
+                        </Alert.Description>
+                    </Alert.Root>
                 </Alert.Collapse>
             </div>
         );

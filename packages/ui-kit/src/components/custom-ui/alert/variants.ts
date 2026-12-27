@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 
 export const ALERT_VARIANTS = [
+    'default',
     'info',
     'warning',
     'error',
@@ -17,15 +18,17 @@ export const ALERT_VARIANTS = [
 
 export type AlertVariant = (typeof ALERT_VARIANTS)[number];
 
-export const ALERT_VARIANT_ICONS: Record<AlertVariant, LucideIcon> = {
+export const ALERT_VARIANT_ICONS: Record<AlertVariant, LucideIcon | null> = {
+    default: null,
     placeholder: PlaceholderIcon,
     info: InfoIcon,
     warning: WarningIcon,
     error: ErrorIcon,
     success: SuccessIcon,
-} as const satisfies Record<AlertVariant, LucideIcon>;
+} as const satisfies Record<AlertVariant, LucideIcon | null>;
 
 export const ALERT_VARIANT_STYLES: Record<AlertVariant, string> = {
+    default: '',
     placeholder: '',
     info: 'text-sky-900 border-sky-200 bg-sky-50 dark:border-sky-900 dark:bg-sky-950 dark:text-sky-50',
     warning:
