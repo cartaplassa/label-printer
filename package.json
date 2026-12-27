@@ -4,13 +4,14 @@
     "version": "0.0.0",
     "packageManager": "pnpm@11.29.1",
     "scripts": {
-        "dev": "turbo run dev --filter=@label-printer/web",
+        "dev": "turbo run dev",
         "build": "turbo run build --filter=@label-printer/web",
         "lint": "turbo run lint",
         "test": "turbo run test",
         "preview": "turbo run preview --filter=@label-printer/web",
         "act": "act workflow_dispatch",
-        "typecheck": "turbo run typecheck"
+        "typecheck": "turbo run typecheck",
+        "storybook": "turbo run dev --filter=@label-printer/storybook"
     },
     "devDependencies": {
         "turbo": "^2.5.8"
